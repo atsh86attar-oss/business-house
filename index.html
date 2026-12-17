@@ -1,0 +1,3245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام ERP - بيت البيزنس (التاريخ)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0c2b4b;
+      --navy-dark: #071c33;
+      --navy-light: #163d66;
+      --gold: #c4a059;
+      --gold-light: #dfc286;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --advance: #2563eb;
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 270px;
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 15px;
+      position: fixed;
+      top: 0; bottom: 0; right: 0;
+      z-index: 100;
+      box-shadow: -4px 0 15px rgba(0,0,0,0.1);
+    }
+    .brand {
+      text-align: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(196, 160, 89, 0.3);
+      margin-bottom: 20px;
+    }
+    .brand img {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: #fff;
+      object-fit: contain;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .brand h2 { margin: 10px 0 2px; font-size: 18px; color: var(--gold-light); font-weight: 800; }
+    .brand p { margin: 0; font-size: 11px; color: #cbd5e1; }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      padding: 12px 15px;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-btn.active {
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(196,160,89,0.3);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 11px;
+      text-align: center;
+      color: #94a3b8;
+    }
+
+    /* Main Content */
+    .main {
+      margin-right: 270px;
+      flex: 1;
+      padding: 25px;
+      width: calc(100% - 270px);
+    }
+
+    .topbar {
+      background: var(--card);
+      padding: 16px 24px;
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      margin-bottom: 24px;
+      border-right: 5px solid var(--gold);
+    }
+    .topbar h1 { margin: 0; font-size: 20px; color: var(--navy); font-weight: 800; }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    select, input[type="text"], input[type="number"], input[type="tel"], input[type="month"], input[type="date"], input[type="password"], input[type="url"] {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      background: #fff;
+    }
+    select:focus, input:focus { border-color: var(--navy); }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-light); }
+    .btn-gold { background: var(--gold); color: var(--navy-dark); }
+    .btn-gold:hover { background: var(--gold-light); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      border-bottom: 4px solid var(--navy);
+      position: relative;
+    }
+    .kpi-card.gold { border-bottom-color: var(--gold); }
+    .kpi-card.green { border-bottom-color: var(--success); }
+    .kpi-card.red { border-bottom-color: var(--danger); }
+    .kpi-card.blue { border-bottom-color: var(--advance); }
+    .kpi-title { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 24px; font-weight: 800; color: var(--navy); margin: 6px 0; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .clickable-rev {
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .clickable-rev:hover {
+      background-color: #eff6ff !important;
+    }
+
+    .badge-advance {
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+      margin-top: 3px;
+    }
+
+    /* Panels & Tables */
+    .panel {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title { font-size: 17px; font-weight: 800; color: var(--navy); margin: 0; }
+
+    .pricing-badge {
+      display: inline-flex;
+      gap: 12px;
+      background: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pricing-badge span { color: var(--navy); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: var(--navy);
+      color: #fff;
+      padding: 11px 10px;
+      text-align: center;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+    }
+    tr:hover td { background: #f8fafc; }
+    tr.continuation-row td { background: #fffbeb; color: #78350f; }
+    .slot-badge {
+      background: #e2e8f0;
+      color: var(--navy);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 800;
+      display: inline-block;
+      min-width: 75px;
+    }
+    .seat-tag {
+      background: var(--gold-light);
+      color: var(--navy-dark);
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .status-paid { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+    .status-due { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+    .status-cont { background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; border: 1px solid #f59e0b; }
+    .status-empty { color: #94a3b8; font-size: 12px; }
+
+    /* Login Screen */
+    .login-backdrop {
+      position: fixed; inset: 0;
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, var(--navy-light) 100%);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 2000; padding: 20px;
+    }
+    .login-backdrop.hidden-login { display: none !important; }
+    .login-card {
+      background: #fff; width: 100%; max-width: 420px;
+      border-radius: 18px; padding: 28px 24px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.35);
+      border-top: 6px solid var(--gold); text-align: center;
+    }
+    .login-card img {
+      width: 96px; height: 96px; border-radius: 50%;
+      border: 3px solid var(--gold); object-fit: contain; background: #fff;
+      margin-bottom: 10px;
+    }
+    .login-card h2 { margin: 4px 0; color: var(--navy); font-size: 20px; font-weight: 800; }
+    .login-card p { margin: 0 0 18px; font-size: 12px; color: var(--muted); }
+    .login-form { display: flex; flex-direction: column; gap: 12px; text-align: right; }
+    .login-error {
+      background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      text-align: center;
+    }
+    .user-pill {
+      background: #f1f5f9; border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; font-size: 12px;
+      font-weight: 700; color: var(--navy); display: inline-flex;
+      align-items: center; gap: 6px;
+    }
+    .user-pill.role-reception { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .cloud-pill {
+      background: #f8fafc; border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 8px; font-size: 11px;
+      font-weight: 700; color: var(--muted); display: inline-flex;
+      align-items: center; gap: 5px;
+    }
+    .cloud-pill.online { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .cloud-pill.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(7, 28, 51, 0.65);
+      display: none; justify-content: center; align-items: center; z-index: 999;
+      padding: 15px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 570px; border-radius: 16px;
+      padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      border-top: 6px solid var(--gold);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .modal h3 { margin: 0 0 16px; color: var(--navy); font-size: 18px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 12px; font-weight: 700; color: var(--navy); }
+    .hint-text { font-size: 11px; color: var(--muted); }
+    .alert-box {
+      background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      padding: 10px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      margin-top: 10px;
+    }
+    .info-box {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+      padding: 10px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      margin-top: 10px;
+    }
+    .calc-box {
+      background: #f8fafc; border: 1px dashed var(--gold); padding: 12px;
+      border-radius: 10px; margin-top: 14px; display: flex; justify-content: space-around;
+      text-align: center; flex-wrap: wrap; gap: 8px;
+    }
+    .calc-box div span { display: block; font-size: 11px; color: var(--muted); }
+    .calc-box div strong { font-size: 15px; color: var(--navy); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+    .hidden { display: none !important; }
+
+    /* Print Receipt */
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: fixed; left: 0; top: 0; width: 100%; padding: 30px;
+        background: #fff; color: #000;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; position: relative; height: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+      .main { margin-right: 0; width: 100%; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="data:image/webp;base64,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" alt="شعار بيت البيزنس" />
+      <h2>Business House</h2>
+      <p>بيت البيزنس للاستشارات وإدارة المساحات</p>
+    </div>
+
+    <button class="nav-btn active" onclick="switchTab('dashboard', this)">📊 إجمالي النشاط والتقارير</button>
+    <button class="nav-btn" onclick="switchTab('vip', this)">👑 مكتب VIP</button>
+    <button class="nav-btn" onclick="switchTab('regular', this)">💼 مكتب عادي</button>
+    <button class="nav-btn" onclick="switchTab('meeting', this)">🤝 غرفة اجتماعات</button>
+    <button class="nav-btn" onclick="switchTab('workspace', this)">💻 ورك استيشن (B1 - B5)</button>
+    <button class="nav-btn" onclick="switchTab('crm', this)">👥 قاعدة بيانات العملاء</button>
+    <button class="nav-btn" onclick="switchTab('settings', this)">⚙️ إعدادات الأسعار والنسخ</button>
+
+    <div class="sidebar-footer">
+      بإدارة / د. هشام العطار<br>
+      نظام ERP المتكامل © 2026
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">لوحة القيادة وإجمالي النشاط</h1>
+        <small style="color: var(--muted);">متابعة الحجوزات اليومية، الإيرادات المقدمة، ومزامنة Bookings وExpenses وMeta</small>
+      </div>
+      <div class="controls">
+        <span id="currentUserBadge" class="user-pill">المستخدم: -</span>
+        <span id="cloudStatusBadge" class="cloud-pill" title="حالة الربط السحابي">☁️ محلي</span>
+        <label style="font-size:12px;font-weight:700;">التاريخ:</label>
+        <input type="date" id="datePicker" onchange="changeDate()" />
+        <button class="btn btn-success" id="btnTopSave" type="button" onclick="saveCurrentEdits()">💾 حفظ</button>
+        <span id="topSaveStatus" style="font-size:12px; font-weight:700; color:var(--success); display:none;">تم الحفظ ✓</span>
+        <button class="btn btn-gold" onclick="openQuickBooking()">+ حجز جديد</button>
+        <button class="btn btn-outline" id="btnExportExcel" onclick="exportToCSV()">📥 تصدير Excel</button>
+        <button class="btn btn-outline" onclick="logoutUser()">🚪 خروج</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card clickable-rev" id="kpiDayRevenueCard" onclick="openRevenueDetailsModal('day', 'all')" title="اضغط لعرض تفصيل إيرادات اليوم والتعديل أو الحذف (للمدير)">
+        <div class="kpi-title">إجمالي إيرادات اليوم (<span class="lbl-day"></span>)</div>
+        <div class="kpi-value" id="kpiDayTotal">0 ج.م</div>
+        <div class="kpi-sub">مدفوع: <strong id="kpiDayPaid">0</strong> | منها مقدمة: <strong id="kpiDayAdvance" style="color:var(--advance)">0</strong> | متبقي: <strong id="kpiDayDue" style="color:var(--danger)">0</strong></div>
+      </div>
+
+      <div class="kpi-card gold" id="kpiExpensesCard" onclick="openExpensesModal()" style="cursor:pointer;" title="اضغط لإضافة أو إدارة مصروفات اليوم">
+        <div class="kpi-title">مصروفات اليوم (<span class="lbl-day"></span>)</div>
+        <div class="kpi-value" id="kpiDayExpenses" style="color:var(--danger)">0 ج.م</div>
+        <div class="kpi-sub">عدد بنود الصرف: <strong id="kpiExpensesCount">0</strong> — اضغط للإضافة</div>
+      </div>
+
+      <div class="kpi-card green">
+        <div class="kpi-title">صافي الإيراد</div>
+        <div class="kpi-value" id="kpiNetRevenue">0 ج.م</div>
+        <div class="kpi-sub">إجمالي إيرادات اليوم ناقص المصروفات | حجوزات: <strong id="kpiBookingsCount">0</strong></div>
+      </div>
+
+      <div class="kpi-card blue clickable-rev" id="kpiAdvanceCard" onclick="openAdvanceStatementModal()" style="cursor:pointer;" title="اضغط لعرض بيان الإيرادات المقدمة">
+        <div class="kpi-title">إيرادات مقدمة</div>
+        <div class="kpi-value" id="kpiAdvanceTotal" style="color:var(--advance)">0 ج.م</div>
+        <div class="kpi-sub">عدد البنود: <strong id="kpiAdvanceCount">0</strong> — اضغط لعرض البيان</div>
+      </div>
+
+      <div class="kpi-card red" id="kpiRemainingCard" onclick="openRemainingStatementModal()" style="cursor:pointer;" title="اضغط لعرض بيان المبالغ المتبقية">
+        <div class="kpi-title">المبلغ المتبقية</div>
+        <div class="kpi-value" id="kpiTotalDue" style="color:var(--danger)">0 ج.م</div>
+        <div class="kpi-sub">اضغط لعرض بيان المبالغ المتبقية</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-section">
+      <div class="panel" id="adminPeriodFilterPanel">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">تحديد الفترة الزمنية لتقارير النشاط (من — إلى)</h3>
+            <small style="color:var(--muted)">تطبيق الفلترة على ملخص النشاط حسب الغرفة، سجل الحجوزات، وطباعة التقرير</small>
+          </div>
+          <div class="controls">
+            <label style="font-size:12px;font-weight:700;">من تاريخ:</label>
+            <input type="date" id="rangeFromDate" onchange="onPeriodRangeChange()" />
+            <label style="font-size:12px;font-weight:700;">إلى تاريخ:</label>
+            <input type="date" id="rangeToDate" onchange="onPeriodRangeChange()" />
+            <button class="btn btn-outline" type="button" onclick="resetPeriodToMonth()">📅 الشهر الحالي</button>
+            <button class="btn btn-gold" type="button" onclick="resetPeriodToToday()">⏱️ اليوم المحدد</button>
+          </div>
+        </div>
+        <div id="periodRangeBadge" class="info-box" style="margin-top:0;">
+          الفترة المحددة حالياً: <strong id="lblPeriodText">-</strong> | عدد الحجوزات ضمن الفترة: <strong id="lblPeriodCount">0</strong>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">ملخص إجمالي النشاط حسب الغرفة (<span class="lbl-day"></span> — <span class="lbl-period-short">الفترة المحددة</span>)</h3>
+            <small style="color:var(--muted)">إجمالي إيرادات اليوم يشمل الإيرادات المقدمة المسجلة في اليوم — اضغط على أي قيمة لعرض التفاصيل (للمدير)</small>
+          </div>
+          <button class="btn btn-primary" onclick="printDailyReport()">🖨️ طباعة التقرير</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الغرفة / المساحة</th>
+                <th>سعر الساعة</th>
+                <th>الساعة الإضافية / الباقة</th>
+                <th>إجمالي إيرادات اليوم (ج.م)</th>
+                <th>مدفوع اليوم (ج.م)</th>
+                <th>باقي اليوم (ج.م)</th>
+                <th>إجمالي الفترة (ج.م)</th>
+                <th>مدفوع الفترة (ج.م)</th>
+                <th>باقي الفترة (ج.م)</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">حجوزات ومديونيات الفترة المحددة (<span class="lbl-period-short">الفترة</span>)</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>يوم الحجز</th>
+                <th>تاريخ التسجيل</th>
+                <th>المساحة</th>
+                <th>الموعد / المقعد</th>
+                <th>اسم العميل</th>
+                <th>رقم التليفون</th>
+                <th>الإجمالي</th>
+                <th>المدفوع</th>
+                <th>الباقي</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="recentBookingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ROOM SCHEDULE -->
+    <section id="tab-room" class="tab-section hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title" id="roomHeaderTitle">جدول حجوزات مكتب VIP</h3>
+            <small style="color:var(--muted)">ملاحظة: إدراج الساعات الإضافية يحجز الساعات التالية تلقائياً ويمنع تعارض الحجز عليها</small>
+          </div>
+          <div class="pricing-badge" id="roomPricingInfo"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الوقت / الفترة</th>
+                <th id="thSeat" class="hidden">المقعد</th>
+                <th>اسم العميل</th>
+                <th>رقم التليفون</th>
+                <th>نوع السعر</th>
+                <th>الإجمالي (ج.م)</th>
+                <th>المدفوع (ج.م)</th>
+                <th>الباقي (ج.م)</th>
+                <th>الحالة</th>
+                <th>إدارة الحجز</th>
+              </tr>
+            </thead>
+            <tbody id="roomScheduleBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CRM -->
+    <section id="tab-crm" class="tab-section hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">سجل عملاء بيت البيزنس (CRM)</h3>
+          <input type="text" id="crmSearch" placeholder="🔍 ابحث بالاسم أو رقم التليفون..." onkeyup="renderCRM()" style="width:260px;" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>اسم العميل</th>
+                <th>رقم التليفون</th>
+                <th>عدد مرات الحجز</th>
+                <th>إجمالي التعاملات (ج.م)</th>
+                <th>إجمالي المدفوع (ج.م)</th>
+                <th>المديونية المتبقية (ج.م)</th>
+              </tr>
+            </thead>
+            <tbody id="crmTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="tab-section hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">إعدادات تسعير المساحات والنسخ الاحتياطي</h3>
+        </div>
+        <div id="pricingSettingsForm" class="form-grid" style="max-width:700px;"></div>
+        <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="savePricingSettings()">💾 حفظ تعديلات الأسعار</button>
+          <button class="btn btn-gold" onclick="backupJSON()">📤 تحميل نسخة احتياطية (Bookings / Expenses / Meta)</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            📥 استعادة نسخة احتياطية
+            <input type="file" accept=".json" onchange="restoreJSON(event)" style="display:none;" />
+          </label>
+          <button class="btn btn-danger" onclick="clearAllData()">🗑️ تصفير كافة البيانات</button>
+        </div>
+      </div>
+
+      <div class="panel" id="cloudSyncPanel">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">☁️ الربط السحابي ومزامنة البيانات (Bookings · Expenses · Meta)</h3>
+            <small style="color:var(--muted)">مزامنة الحجوزات والمصروفات والبيانات الوصفية مع خادم REST أو Google Apps Script مع حفظ محلي احتياطي</small>
+          </div>
+          <span id="cloudPanelStatus" class="cloud-pill">غير متصل</span>
+        </div>
+
+        <div class="form-grid" style="max-width:820px;">
+          <div class="form-group">
+            <label>وضع الربط السحابي</label>
+            <select id="cloudProvider" onchange="onCloudProviderChange()">
+              <option value="none">محلي فقط (بدون ربط سحابي)</option>
+              <option value="rest">خادم سحابي REST / JSON API</option>
+              <option value="apps_script">Google Apps Script (Web App URL)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>معرّف المنشأة / الفرع (Workspace ID)</label>
+            <input type="text" id="cloudWorkspaceId" placeholder="مثال: business-house" />
+          </div>
+          <div class="form-group full">
+            <label>رابط نقطة النهاية السحابية (Endpoint / Web App URL)</label>
+            <input type="url" id="cloudEndpointUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+            <span class="hint-text">يُرسل ويستقبل حزم البيانات المتوافقة مع جداول Bookings وExpenses وMeta.</span>
+          </div>
+          <div class="form-group">
+            <label>مفتاح الوصول / API Key (اختياري)</label>
+            <input type="password" id="cloudApiKey" placeholder="أدخل مفتاح الربط إن وجد" />
+          </div>
+          <div class="form-group">
+            <label>المزامنة التلقائية عند الحفظ</label>
+            <select id="cloudAutoSync">
+              <option value="true">مفعّلة (رفع تلقائي بعد كل تعديل)</option>
+              <option value="false">يدوية (رفع وسحب عند الطلب)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" type="button" onclick="saveCloudSettings()">💾 حفظ إعدادات السحابة</button>
+          <button class="btn btn-outline" type="button" onclick="testCloudConnection()">🔌 اختبار الاتصال</button>
+          <button class="btn btn-gold" type="button" onclick="pushToCloud(true)">⬆️ رفع البيانات للسحابة</button>
+          <button class="btn btn-success" type="button" onclick="pullFromCloud(true)">⬇️ سحب البيانات من السحابة</button>
+        </div>
+
+        <div id="cloudSyncLog" class="info-box" style="margin-top:14px;">
+          آخر مزامنة: <strong id="lblLastCloudSync">لم تتم المزامنة بعد</strong>
+        </div>
+      </div>
+
+      <div class="panel" id="usersManagementPanel">
+        <div class="panel-header">
+          <h3 class="panel-title">إدارة المستخدمين وكلمات السر (المدير والاستقبال)</h3>
+        </div>
+        <div class="form-grid" style="max-width:760px;">
+          <div class="form-group">
+            <label>اسم المدير الظاهر في النظام</label>
+            <input type="text" id="set_name_admin" placeholder="مثال: د. هشام العطار" />
+          </div>
+          <div class="form-group">
+            <label>كلمة سر حساب المدير</label>
+            <input type="text" id="set_pass_admin" />
+          </div>
+          <div class="form-group">
+            <label>اسم موظف الاستقبال الظاهر في النظام</label>
+            <input type="text" id="set_name_reception" placeholder="مثال: أستاذ / ..." />
+          </div>
+          <div class="form-group">
+            <label>كلمة سر حساب موظف الاستقبال</label>
+            <input type="text" id="set_pass_reception" />
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="saveUserAccounts()">🔐 حفظ الأسماء وكلمات السر</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Login Overlay -->
+  <div class="login-backdrop" id="loginScreen">
+    <div class="login-card">
+      <img id="loginLogoImg" src="" alt="شعار بيت البيزنس" />
+      <h2>تسجيل الدخول - Business House</h2>
+      <p>اختر الحساب وأدخل كلمة المرور للوصول إلى النظام</p>
+      <div class="login-form">
+        <div class="form-group">
+          <label>المستخدم</label>
+          <select id="loginUsername">
+            <option id="opt_user_admin" value="admin">مدير (كافة الصلاحيات)</option>
+            <option id="opt_user_reception" value="reception">موظف استقبال (الحجز وإدخال المدفوع وسداد المتبقي)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>كلمة السر</label>
+          <input type="password" id="loginPassword" placeholder="أدخل كلمة السر" onkeydown="if(event.key==='Enter') attemptLogin()" />
+        </div>
+        <div id="loginError" class="login-error hidden">كلمة السر غير صحيحة، يرجى المحاولة مرة أخرى.</div>
+        <button class="btn btn-primary" style="justify-content:center; padding:10px; font-size:14px;" onclick="attemptLogin()">دخول إلى النظام</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div class="modal-backdrop" id="bookingModal">
+    <div class="modal">
+      <h3 id="modalTitle">تسجيل / تعديل حجز</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>المساحة / الغرفة</label>
+          <select id="mRoom" onchange="onModalRoomChange()">
+            <option value="vip">مكتب VIP</option>
+            <option value="regular">مكتب عادي</option>
+            <option value="meeting">غرفة اجتماعات</option>
+            <option value="workspace">ورك استيشن</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>تاريخ الحجز المرغوب</label>
+          <input type="date" id="mDate" onchange="onModalDateChange()" />
+        </div>
+        <div class="form-group">
+          <label>تاريخ التسجيل (تاريخ استلام الدفعة)</label>
+          <input type="date" id="mEntryDate" onchange="onModalEntryDateChange()" />
+          <span class="hint-text">يُضاف المبلغ المدفوع إلى إجمالي إيرادات هذا التاريخ</span>
+        </div>
+        <div class="form-group">
+          <label>الموعد (الساعة الأساسية)</label>
+          <select id="mSlot" onchange="recalcModalTotal()"></select>
+        </div>
+        <div class="form-group" id="mSeatGroup">
+          <label>المقعد (ورك استيشن)</label>
+          <select id="mSeat" onchange="recalcModalTotal()">
+            <option value="B1">B 1</option>
+            <option value="B2">B 2</option>
+            <option value="B3">B 3</option>
+            <option value="B4">B 4</option>
+            <option value="B5">B 5</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>اسم العميل</label>
+          <input type="text" id="mName" placeholder="أدخل اسم العميل" />
+        </div>
+        <div class="form-group">
+          <label>رقم التليفون</label>
+          <input type="tel" id="mPhone" placeholder="01xxxxxxxxx" />
+        </div>
+        <div class="form-group">
+          <label>نوع التسعير</label>
+          <select id="mRateType" onchange="recalcModalTotal()">
+            <option value="base">قيمة الساعة الأساسية</option>
+            <option value="extra">ساعة إضافية / باقة فقط</option>
+            <option value="custom">مبلغ مخصص</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>عدد الساعات الإضافية التالية</label>
+          <input type="number" id="mExtraHours" min="0" max="24" step="1" value="0" oninput="recalcModalTotal()" onchange="recalcModalTotal()" />
+          <span class="hint-text" id="extraRateHint">سعر الساعة الإضافية: 0 ج.م</span>
+        </div>
+        <div class="form-group">
+          <label>الإجمالي (ج.م)</label>
+          <input type="number" id="mTotal" oninput="recalcModalDue()" />
+        </div>
+        <div class="form-group">
+          <label>المبلغ المدفوع / المقدم (ج.م)</label>
+          <input type="number" id="mPaid" min="0" placeholder="أدخل المبلغ المدفوع" oninput="recalcModalDue()" />
+        </div>
+        <div class="form-group full">
+          <label>المبلغ المتبقي (ج.م)</label>
+          <input type="number" id="mDue" readonly style="background:#f8fafc; font-weight:800; color:var(--danger);" />
+        </div>
+      </div>
+
+      <div id="advanceBookingNotice" class="info-box hidden"></div>
+      <div id="coveredSlotsPreview" class="info-box hidden"></div>
+      <div id="conflictAlert" class="alert-box hidden"></div>
+
+      <div class="calc-box">
+        <div><span>الإضافي</span><strong id="dispExtraCost" style="color:var(--gold)">0 ج.م</strong></div>
+        <div><span>الإجمالي</span><strong id="dispTotal">0 ج.م</strong></div>
+        <div><span>المدفوع</span><strong id="dispPaid" style="color:var(--success)">0 ج.م</strong></div>
+        <div><span>الباقي (المتبقي)</span><strong id="dispDue" style="color:var(--danger)">0 ج.م</strong></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-danger" id="btnDeleteBooking" onclick="deleteCurrentBooking()">حذف الحجز</button>
+        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        <button class="btn btn-primary" id="btnSaveBooking" onclick="saveBooking()">💾 حفظ الحجز</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advance Revenues Statement Modal -->
+  <div class="modal-backdrop" id="advanceStatementModal">
+    <div class="modal" style="max-width:860px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+        <h3 style="margin:0; color:var(--navy);">بيان الإيرادات المقدمة</h3>
+        <span class="user-pill" style="background:#dbeafe; border-color:#93c5fd; color:#1d4ed8;">مُضافة إلى إجمالي إيرادات يوم التسجيل</span>
+      </div>
+      <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">
+        يتم حجز الموعد في <strong>يوم الحجز المرغوب</strong> ويُضاف المبلغ المدفوع إلى <strong>إجمالي إيرادات يوم التسجيل</strong>. اضغط على أي سطر لفتح الحجز وتعديله أو سداد المتبقي.
+      </p>
+
+      <div class="table-wrap" style="max-height:360px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>تاريخ التسجيل</th>
+              <th>يوم الحجز المرغوب</th>
+              <th>المساحة</th>
+              <th>الموعد / المقعد</th>
+              <th>اسم العميل</th>
+              <th>رقم التليفون</th>
+              <th>الإجمالي</th>
+              <th>إيراد مقدم (مدفوع)</th>
+              <th>المتبقي</th>
+            </tr>
+          </thead>
+          <tbody id="advanceStatementBody"></tbody>
+        </table>
+      </div>
+
+      <div class="calc-box">
+        <div><span>عدد البنود المقدمة</span><strong id="advCount">0</strong></div>
+        <div><span>إجمالي قيمة الحجوزات</span><strong id="advGrandTotal" style="color:var(--navy)">0 ج.م</strong></div>
+        <div><span>إجمالي الإيرادات المقدمة</span><strong id="advTotalPaid" style="color:var(--advance)">0 ج.م</strong></div>
+        <div><span>إجمالي المبالغ المتبقية</span><strong id="advTotalDue" style="color:var(--danger)">0 ج.م</strong></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" onclick="closeAdvanceStatementModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Revenue Details Modal (Admin Only: View, Edit, Delete) -->
+  <div class="modal-backdrop" id="revenueDetailsModal">
+    <div class="modal" style="max-width:880px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+        <h3 id="revModalTitle" style="margin:0;">تفصيل الإيرادات</h3>
+        <span class="user-pill">صلاحية المدير — تعديل وحذف مباشر</span>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label>تصفية حسب المساحة</label>
+          <select id="revFilterRoom" onchange="renderRevenueDetailsModal()">
+            <option value="all">كل المساحات</option>
+            <option value="vip">مكتب VIP</option>
+            <option value="regular">مكتب عادي</option>
+            <option value="meeting">غرفة اجتماعات</option>
+            <option value="workspace">ورك استيشن</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>بحث باسم العميل أو الهاتف أو الموعد</label>
+          <input type="text" id="revSearchInput" placeholder="🔍 اكتب للبحث..." oninput="renderRevenueDetailsModal()" />
+        </div>
+      </div>
+
+      <div class="table-wrap" style="max-height:340px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>تاريخ التسجيل</th>
+              <th>يوم الحجز</th>
+              <th>المساحة</th>
+              <th>الموعد / المقعد</th>
+              <th>اسم العميل</th>
+              <th>الإجمالي</th>
+              <th>المدفوع</th>
+              <th>إجراءات المدير</th>
+            </tr>
+          </thead>
+          <tbody id="revenueDetailsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="calc-box">
+        <div><span>عدد البنود</span><strong id="revSummaryCount">0</strong></div>
+        <div><span>إجمالي قيمة الحجوزات</span><strong id="revSummaryTotal" style="color:var(--navy)">0 ج.م</strong></div>
+        <div><span>إجمالي الإيرادات (المدفوع)</span><strong id="revSummaryPaid" style="color:var(--success)">0 ج.م</strong></div>
+        <div><span>إجمالي المتبقي</span><strong id="revSummaryDue" style="color:var(--danger)">0 ج.م</strong></div>
+      </div>
+
+      <!-- Inline Edit Box inside Revenue Modal -->
+      <div id="revInlineEditor" class="hidden" style="margin-top:16px; padding:16px; border:1px solid var(--gold); background:#fffbeb; border-radius:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong style="color:var(--navy); font-size:14px;">✏️ تعديل بند الإيراد: <span id="revEditKeyLabel" style="color:var(--gold);"></span></strong>
+          <button class="btn btn-outline" style="padding:3px 10px; font-size:11px;" type="button" onclick="cancelRevenueInlineEdit()">إغلاق التعديل</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>اسم العميل</label>
+            <input type="text" id="revEditName" />
+          </div>
+          <div class="form-group">
+            <label>رقم التليفون</label>
+            <input type="tel" id="revEditPhone" />
+          </div>
+          <div class="form-group">
+            <label>تاريخ التسجيل (يوم الإيراد)</label>
+            <input type="date" id="revEditEntryDate" />
+          </div>
+          <div class="form-group">
+            <label>ساعات إضافية</label>
+            <input type="number" id="revEditExtraHours" min="0" max="24" step="1" />
+          </div>
+          <div class="form-group">
+            <label>الإجمالي (ج.م)</label>
+            <input type="number" id="revEditTotal" min="0" step="any" oninput="updateRevEditorDuePreview()" />
+          </div>
+          <div class="form-group">
+            <label>المدفوع (ج.م)</label>
+            <input type="number" id="revEditPaid" min="0" step="any" oninput="updateRevEditorDuePreview()" />
+          </div>
+          <div class="form-group full">
+            <label>المتبقي (ج.م)</label>
+            <input type="text" id="revEditDuePreview" readonly style="background:#f8fafc; font-weight:800; color:var(--danger);" />
+          </div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:10px; justify-content:flex-end;">
+          <button class="btn btn-danger" type="button" onclick="deleteRevenueItemFromModal(revEditingKey)">🗑️ حذف البند</button>
+          <button class="btn btn-success" type="button" onclick="saveRevenueInlineEdit()">💾 حفظ التعديل</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" onclick="closeRevenueDetailsModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expenses Modal -->
+  <div class="modal-backdrop" id="expensesModal">
+    <div class="modal" style="max-width:640px;">
+      <h3>مصروفات اليوم (<span class="lbl-day"></span>)</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>المبلغ (ج.م)</label>
+          <input type="number" id="expAmount" min="0" step="any" placeholder="أدخل المبلغ" onkeydown="if(event.key==='Enter') addExpenseItem()" />
+        </div>
+        <div class="form-group">
+          <label>بيان الصرف</label>
+          <input type="text" id="expDesc" placeholder="مثال: ضيافة، صيانة، مستلزمات..." onkeydown="if(event.key==='Enter') addExpenseItem()" />
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; justify-content:flex-start;">
+        <button class="btn btn-gold" type="button" onclick="addExpenseItem()">+ إضافة مصروف</button>
+      </div>
+
+      <div class="table-wrap" style="margin-top:16px; max-height:260px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>بيان الصرف</th>
+              <th>المبلغ (ج.م)</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="expensesListBody"></tbody>
+        </table>
+      </div>
+
+      <div class="calc-box">
+        <div><span>إجمالي مصروفات اليوم</span><strong id="expModalTotal" style="color:var(--danger)">0 ج.م</strong></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" onclick="closeExpensesModal()">إلغاء</button>
+        <button class="btn btn-success" type="button" onclick="saveExpensesModal()">💾 حفظ المصروفات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remaining Amounts Statement Modal -->
+  <div class="modal-backdrop" id="remainingStatementModal">
+    <div class="modal" style="max-width:820px;">
+      <h3>بيان المبالغ المتبقية</h3>
+      <div class="table-wrap" style="max-height:360px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>يوم الحجز</th>
+              <th>تاريخ التسجيل</th>
+              <th>المساحة</th>
+              <th>الموعد / المقعد</th>
+              <th>اسم العميل</th>
+              <th>رقم التليفون</th>
+              <th>الإجمالي</th>
+              <th>المدفوع</th>
+              <th>المبلغ المتبقي</th>
+            </tr>
+          </thead>
+          <tbody id="remainingStatementBody"></tbody>
+        </table>
+      </div>
+
+      <div class="calc-box">
+        <div><span>عدد البنود المتبقية</span><strong id="remCount">0</strong></div>
+        <div><span>إجمالي المبالغ المتبقية</span><strong id="remTotalDue" style="color:var(--danger)">0 ج.م</strong></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" onclick="closeRemainingStatementModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Print Area -->
+  <div id="printArea" class="hidden"></div>
+
+  <script>
+    const LOGO_SRC = document.querySelector('.brand img').src;
+
+    const DAILY_SLOTS = [
+      "09:00 ص", "10:00 ص", "11:00 ص", "12:00 م",
+      "01:00 م", "02:00 م", "03:00 م", "04:00 م",
+      "05:00 م", "06:00 م", "07:00 م", "08:00 م",
+      "09:00 م", "10:00 م", "11:00 م"
+    ];
+
+    const ROOM_SLOTS_1 = DAILY_SLOTS;
+    const WORKSPACE_SLOTS = DAILY_SLOTS;
+    const WORKSPACE_SEATS = ["B1", "B2", "B3", "B4", "B5"];
+
+    const DEFAULT_ROOMS = {
+      vip: { name: "مكتب VIP", base: 300, extra: 250, slots: ROOM_SLOTS_1, hasSeats: false },
+      regular: { name: "مكتب عادي", base: 250, extra: 200, slots: ROOM_SLOTS_1, hasSeats: false },
+      meeting: { name: "غرفة اجتماعات", base: 500, extra: 450, slots: ROOM_SLOTS_1, hasSeats: false },
+      workspace: { name: "ورك استيشن", base: 20, extra: 15, slots: WORKSPACE_SLOTS, hasSeats: true }
+    };
+
+    const DEFAULT_CLOUD_CONFIG = {
+      provider: "none",
+      workspaceId: "business-house",
+      endpointUrl: "",
+      apiKey: "",
+      autoSync: true,
+      lastSyncAt: null,
+      lastSyncStatus: "local"
+    };
+
+    function getCloudConfig() {
+      const saved = JSON.parse(localStorage.getItem('bh_cloud_config') || 'null');
+      return { ...DEFAULT_CLOUD_CONFIG, ...(saved || {}) };
+    }
+
+    function saveCloudConfigStorage(cfg) {
+      localStorage.setItem('bh_cloud_config', JSON.stringify(cfg));
+    }
+
+    function setCloudBadge(mode, labelText) {
+      const topBadge = document.getElementById('cloudStatusBadge');
+      const panelBadge = document.getElementById('cloudPanelStatus');
+      [topBadge, panelBadge].forEach(el => {
+        if (!el) return;
+        el.classList.remove('online', 'error');
+        if (mode === 'online') el.classList.add('online');
+        else if (mode === 'error') el.classList.add('error');
+        el.innerText = labelText;
+      });
+    }
+
+    function loadCloudSettingsForm() {
+      const cfg = getCloudConfig();
+      const pEl = document.getElementById('cloudProvider');
+      const wEl = document.getElementById('cloudWorkspaceId');
+      const uEl = document.getElementById('cloudEndpointUrl');
+      const kEl = document.getElementById('cloudApiKey');
+      const aEl = document.getElementById('cloudAutoSync');
+      const syncEl = document.getElementById('lblLastCloudSync');
+
+      if (pEl) pEl.value = cfg.provider || 'none';
+      if (wEl) wEl.value = cfg.workspaceId || 'business-house';
+      if (uEl) uEl.value = cfg.endpointUrl || '';
+      if (kEl) kEl.value = cfg.apiKey || '';
+      if (aEl) aEl.value = cfg.autoSync ? 'true' : 'false';
+      if (syncEl) syncEl.innerText = cfg.lastSyncAt ? `${cfg.lastSyncAt} (${cfg.lastSyncStatus || 'تم'})` : 'لم تتم المزامنة بعد';
+
+      onCloudProviderChange();
+      if (cfg.provider === 'none' || !cfg.endpointUrl) {
+        setCloudBadge('local', '☁️ محلي');
+      } else if (cfg.lastSyncStatus === 'خطأ') {
+        setCloudBadge('error', '☁️ خطأ مزامنة');
+      } else {
+        setCloudBadge('online', '☁️ سحابي متصل');
+      }
+    }
+
+    function onCloudProviderChange() {
+      const prov = document.getElementById('cloudProvider')?.value || 'none';
+      const uEl = document.getElementById('cloudEndpointUrl');
+      if (uEl) {
+        uEl.disabled = prov === 'none';
+        if (prov === 'apps_script') {
+          uEl.placeholder = 'https://script.google.com/macros/s/AKfycb.../exec';
+        } else {
+          uEl.placeholder = 'https://example.com/api/sync';
+        }
+      }
+    }
+
+    function saveCloudSettings() {
+      if (!isAdmin()) {
+        alert('إعدادات الربط السحابي متاحة للمدير فقط.');
+        return;
+      }
+      const prev = getCloudConfig();
+      const cfg = {
+        provider: document.getElementById('cloudProvider')?.value || 'none',
+        workspaceId: (document.getElementById('cloudWorkspaceId')?.value || 'business-house').trim(),
+        endpointUrl: (document.getElementById('cloudEndpointUrl')?.value || '').trim(),
+        apiKey: (document.getElementById('cloudApiKey')?.value || '').trim(),
+        autoSync: document.getElementById('cloudAutoSync')?.value === 'true',
+        lastSyncAt: prev.lastSyncAt,
+        lastSyncStatus: prev.lastSyncStatus
+      };
+      if (cfg.provider !== 'none' && !cfg.endpointUrl) {
+        alert('يرجى إدخال رابط نقطة النهاية السحابية أولاً.');
+        return;
+      }
+      saveCloudConfigStorage(cfg);
+      loadCloudSettingsForm();
+      alert('تم حفظ إعدادات الربط السحابي بنجاح.');
+    }
+
+    // تحويل البيانات إلى بنية الجداول (Bookings / Expenses / Meta)
+    function buildSheetsBundle() {
+      const updatedAt = new Date().toISOString();
+      const bookingsObj = state.bookings || {};
+      const expensesObj = state.expenses || {};
+      const roomsObj = state.rooms || DEFAULT_ROOMS;
+      const usersObj = getUsers();
+
+      const Bookings = Object.entries(bookingsObj).map(([key, b]) => {
+        const [, , rKey, slot, seat] = String(key).split('|');
+        const bookingDate = getBookingIso(key, b);
+        const entryDate = getEntryIso(key, b);
+        const total = Number(b?.total) || 0;
+        const paid = Number(b?.paid) || 0;
+        return {
+          booking_key: key,
+          booking_date: bookingDate,
+          entry_date: entryDate,
+          room: rKey || '',
+          slot: slot || '',
+          seat: seat || '',
+          client_name: b?.name || '',
+          phone: b?.phone || '',
+          rate_type: b?.rateType || 'base',
+          extra_hours: Number(b?.extraHours) || 0,
+          total,
+          paid,
+          due: total - paid,
+          is_advance: isAdvanceRevenueRecord(key, b) ? 'نعم' : 'لا',
+          updated_at: updatedAt
+        };
+      });
+
+      const Expenses = [];
+      Object.entries(expensesObj).forEach(([expDate, list]) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((item, idx) => {
+          Expenses.push({
+            expense_date: expDate,
+            expense_id: item?.id || `${expDate}_${idx + 1}`,
+            description: item?.desc || '',
+            amount: Number(item?.amount) || 0,
+            updated_at: updatedAt
+          });
+        });
+      });
+
+      const Meta = [
+        { key: 'rooms', value_json: JSON.stringify(roomsObj), updated_at: updatedAt },
+        { key: 'users', value_json: JSON.stringify(usersObj), updated_at: updatedAt }
+      ];
+
+      return { Bookings, Expenses, Meta };
+    }
+
+    function applySheetsBundleToState(bundle) {
+      if (!bundle || typeof bundle !== 'object') return false;
+
+      if (Array.isArray(bundle.Bookings)) {
+        const nextBookings = {};
+        bundle.Bookings.forEach(row => {
+          const key = String(row.booking_key || '').trim();
+          if (!key) return;
+          nextBookings[key] = {
+            bookingDate: row.booking_date ? String(row.booking_date) : '',
+            entryDate: row.entry_date ? String(row.entry_date) : '',
+            name: row.client_name ? String(row.client_name) : '',
+            phone: row.phone ? String(row.phone) : '',
+            rateType: row.rate_type ? String(row.rate_type) : 'base',
+            extraHours: Number(row.extra_hours) || 0,
+            total: Number(row.total) || 0,
+            paid: Number(row.paid) || 0
+          };
+        });
+        state.bookings = nextBookings;
+      } else if (bundle.bookings && typeof bundle.bookings === 'object') {
+        state.bookings = bundle.bookings;
+      }
+
+      if (Array.isArray(bundle.Expenses)) {
+        const nextExpenses = {};
+        bundle.Expenses.forEach((row, idx) => {
+          const expDate = String(row.expense_date || '').trim();
+          if (!expDate) return;
+          if (!nextExpenses[expDate]) nextExpenses[expDate] = [];
+          nextExpenses[expDate].push({
+            id: String(row.expense_id || `${expDate}_${idx + 1}`),
+            desc: String(row.description || ''),
+            amount: Number(row.amount) || 0
+          });
+        });
+        state.expenses = nextExpenses;
+      } else if (bundle.expenses && typeof bundle.expenses === 'object') {
+        state.expenses = bundle.expenses;
+      }
+
+      if (Array.isArray(bundle.Meta)) {
+        bundle.Meta.forEach(row => {
+          const k = String(row.key || '').trim();
+          const rawJson = String(row.value_json || '');
+          if (!rawJson) return;
+          try {
+            const parsed = JSON.parse(rawJson);
+            if (k === 'rooms' && parsed && typeof parsed === 'object') {
+              Object.keys(DEFAULT_ROOMS).forEach(rk => {
+                if (parsed[rk]) parsed[rk].slots = DAILY_SLOTS;
+              });
+              state.rooms = { ...DEFAULT_ROOMS, ...parsed };
+            }
+            if (k === 'users' && parsed && typeof parsed === 'object') {
+              saveUsers(parsed);
+              loadUserAccountsForm();
+              applyRolePermissions();
+            }
+          } catch {}
+        });
+      } else {
+        if (bundle.rooms && typeof bundle.rooms === 'object') {
+          Object.keys(DEFAULT_ROOMS).forEach(rk => {
+            if (bundle.rooms[rk]) bundle.rooms[rk].slots = DAILY_SLOTS;
+          });
+          state.rooms = { ...DEFAULT_ROOMS, ...bundle.rooms };
+        }
+        if (bundle.users && typeof bundle.users === 'object') {
+          saveUsers(bundle.users);
+          loadUserAccountsForm();
+          applyRolePermissions();
+        }
+      }
+
+      localStorage.setItem('bh_rooms', JSON.stringify(state.rooms));
+      localStorage.setItem('bh_bookings', JSON.stringify(state.bookings));
+      localStorage.setItem('bh_expenses', JSON.stringify(state.expenses));
+      return true;
+    }
+
+    function buildCloudPayload(action = 'push') {
+      const sheets = buildSheetsBundle();
+      return {
+        action,
+        workspaceId: getCloudConfig().workspaceId || 'business-house',
+        apiKey: getCloudConfig().apiKey || '',
+        updatedAt: new Date().toISOString(),
+        sheets,
+        data: {
+          rooms: state.rooms,
+          bookings: state.bookings,
+          expenses: state.expenses,
+          users: getUsers()
+        }
+      };
+    }
+
+    function buildCloudHeaders(cfg) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (cfg.apiKey) {
+        headers['Authorization'] = `Bearer ${cfg.apiKey}`;
+        headers['X-API-Key'] = cfg.apiKey;
+      }
+      return headers;
+    }
+
+    async function testCloudConnection() {
+      if (!isAdmin()) {
+        alert('اختبار الاتصال السحابي متاح للمدير فقط.');
+        return;
+      }
+      const cfg = getCloudConfig();
+      if (cfg.provider === 'none' || !cfg.endpointUrl) {
+        alert('اختر وضع الربط السحابي وأدخل الرابط أولاً.');
+        return;
+      }
+      setCloudBadge('local', '☁️ جاري الاختبار...');
+      try {
+        const url = new URL(cfg.endpointUrl);
+        url.searchParams.set('action', 'ping');
+        url.searchParams.set('workspaceId', cfg.workspaceId || 'business-house');
+        if (cfg.apiKey) url.searchParams.set('apiKey', cfg.apiKey);
+
+        const resp = await fetch(url.toString(), { method: 'GET', headers: buildCloudHeaders(cfg) });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        setCloudBadge('online', '☁️ سحابي متصل');
+        alert('تم الاتصال بالخادم السحابي بنجاح.');
+      } catch (err) {
+        setCloudBadge('error', '☁️ فشل الاتصال');
+        alert(`تعذر الاتصال بالسحابة: ${err.message || err}`);
+      }
+    }
+
+    async function pushToCloud(showAlert = false) {
+      const cfg = getCloudConfig();
+      if (cfg.provider === 'none' || !cfg.endpointUrl) {
+        if (showAlert) alert('الربط السحابي غير مفعّل أو الرابط غير محدد.');
+        return false;
+      }
+      setCloudBadge('local', '☁️ جاري الرفع...');
+      try {
+        const payload = buildCloudPayload('push');
+        const resp = await fetch(cfg.endpointUrl, {
+          method: 'POST',
+          headers: buildCloudHeaders(cfg),
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+        cfg.lastSyncAt = new Date().toLocaleString('ar-EG');
+        cfg.lastSyncStatus = 'رفع ناجح';
+        saveCloudConfigStorage(cfg);
+        loadCloudSettingsForm();
+        if (showAlert) alert('تم رفع بيانات Bookings وExpenses وMeta إلى السحابة بنجاح.');
+        return true;
+      } catch (err) {
+        cfg.lastSyncAt = new Date().toLocaleString('ar-EG');
+        cfg.lastSyncStatus = 'خطأ';
+        saveCloudConfigStorage(cfg);
+        loadCloudSettingsForm();
+        if (showAlert) alert(`فشل الرفع إلى السحابة: ${err.message || err}`);
+        return false;
+      }
+    }
+
+    function extractCloudData(json) {
+      if (!json || typeof json !== 'object') return null;
+      if (json.sheets && typeof json.sheets === 'object') return json.sheets;
+      const root = json.data && typeof json.data === 'object' ? json.data : json;
+      if (root.Bookings || root.Expenses || root.Meta || root.bookings || root.rooms || root.expenses) {
+        return root;
+      }
+      return null;
+    }
+
+    async function pullFromCloud(showAlert = false) {
+      const cfg = getCloudConfig();
+      if (cfg.provider === 'none' || !cfg.endpointUrl) {
+        if (showAlert) alert('الربط السحابي غير مفعّل أو الرابط غير محدد.');
+        return false;
+      }
+      setCloudBadge('local', '☁️ جاري السحب...');
+      try {
+        const url = new URL(cfg.endpointUrl);
+        url.searchParams.set('action', 'pull');
+        url.searchParams.set('workspaceId', cfg.workspaceId || 'business-house');
+        if (cfg.apiKey) url.searchParams.set('apiKey', cfg.apiKey);
+
+        const resp = await fetch(url.toString(), { method: 'GET', headers: buildCloudHeaders(cfg) });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        const extracted = extractCloudData(json);
+        if (!extracted) throw new Error('صيغة البيانات السحابية غير متوافقة');
+
+        applySheetsBundleToState(extracted);
+
+        cfg.lastSyncAt = new Date().toLocaleString('ar-EG');
+        cfg.lastSyncStatus = 'سحب ناجح';
+        saveCloudConfigStorage(cfg);
+        loadCloudSettingsForm();
+        renderSettingsForm();
+        refreshAll();
+        if (showAlert) alert('تم سحب بيانات Bookings وExpenses وMeta من السحابة وتحديث النظام بنجاح.');
+        return true;
+      } catch (err) {
+        cfg.lastSyncAt = new Date().toLocaleString('ar-EG');
+        cfg.lastSyncStatus = 'خطأ';
+        saveCloudConfigStorage(cfg);
+        loadCloudSettingsForm();
+        if (showAlert) alert(`فشل السحب من السحابة: ${err.message || err}`);
+        return false;
+      }
+    }
+
+    function getTodayParts() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Africa/Cairo',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(new Date());
+        const y = parts.find(p => p.type === 'year')?.value || '2026';
+        const m = parts.find(p => p.type === 'month')?.value || '12';
+        const d = String(parseInt(parts.find(p => p.type === 'day')?.value || '14', 10));
+        return { month: `${y}-${m}`, day: d, iso: `${y}-${m}-${String(d).padStart(2, '0')}` };
+      } catch {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const dNum = now.getDate();
+        return { month: `${y}-${m}`, day: String(dNum), iso: `${y}-${m}-${String(dNum).padStart(2, '0')}` };
+      }
+    }
+
+    function buildIsoDate(monthStr, dayNum) {
+      const m = monthStr || getTodayParts().month;
+      const d = Math.min(31, Math.max(1, parseInt(dayNum, 10) || 1));
+      return `${m}-${String(d).padStart(2, '0')}`;
+    }
+
+    function normalizeIso(val, fallback) {
+      return /^\d{4}-\d{2}-\d{2}$/.test(val || '') ? val : fallback;
+    }
+
+    function getBookingIso(key, b) {
+      if (b && /^\d{4}-\d{2}-\d{2}$/.test(b.bookingDate || '')) return b.bookingDate;
+      const [m, d] = (key || '').split('|');
+      return buildIsoDate(m, d);
+    }
+
+    function getEntryIso(key, b) {
+      if (b && /^\d{4}-\d{2}-\d{2}$/.test(b.entryDate || '')) return b.entryDate;
+      return getBookingIso(key, b);
+    }
+
+    function isAdvanceRevenueRecord(key, b) {
+      const paid = Number(b?.paid) || 0;
+      if (paid <= 0) return false;
+      const bIso = getBookingIso(key, b);
+      const eIso = getEntryIso(key, b);
+      return bIso > eIso;
+    }
+
+    const TODAY_PARTS = getTodayParts();
+
+    let state = {
+      rooms: DEFAULT_ROOMS,
+      bookings: {},
+      expenses: {},
+      currentTab: 'dashboard',
+      date: TODAY_PARTS.iso,
+      month: TODAY_PARTS.month,
+      day: TODAY_PARTS.day,
+      fromDate: '',
+      toDate: ''
+    };
+
+    function applyDateToState(isoDate) {
+      const validIso = normalizeIso(isoDate, getTodayParts().iso);
+      const [y, m, d] = validIso.split('-');
+      state.date = validIso;
+      state.month = `${y}-${m}`;
+      state.day = String(parseInt(d, 10) || 1);
+    }
+
+    const savedRooms = JSON.parse(localStorage.getItem('bh_rooms'));
+    if (savedRooms) {
+      Object.keys(DEFAULT_ROOMS).forEach(k => {
+        if (savedRooms[k]) savedRooms[k].slots = DAILY_SLOTS;
+      });
+    }
+
+    function getMonthBounds(isoDate) {
+      const validIso = normalizeIso(isoDate, getTodayParts().iso);
+      const [y, m] = validIso.split('-');
+      const lastDay = new Date(Number(y), Number(m), 0).getDate();
+      return {
+        from: `${y}-${m}-01`,
+        to: `${y}-${m}-${String(lastDay).padStart(2, '0')}`
+      };
+    }
+
+    const INITIAL_BOUNDS = getMonthBounds(TODAY_PARTS.iso);
+
+    state.rooms = savedRooms || DEFAULT_ROOMS;
+    state.bookings = JSON.parse(localStorage.getItem('bh_bookings')) || {};
+    state.expenses = JSON.parse(localStorage.getItem('bh_expenses')) || {};
+    if (!state.expenses || typeof state.expenses !== 'object') state.expenses = {};
+    state.fromDate = INITIAL_BOUNDS.from;
+    state.toDate = INITIAL_BOUNDS.to;
+    applyDateToState(state.date);
+
+    const DEFAULT_USERS = {
+      admin: { name: "مدير", role: "admin", password: "123" },
+      reception: { name: "موظف استقبال", role: "reception", password: "123" }
+    };
+
+    let currentUser = null;
+
+    function getUsers() {
+      const saved = JSON.parse(localStorage.getItem('bh_users') || 'null');
+      return {
+        admin: { ...DEFAULT_USERS.admin, ...(saved?.admin || {}) },
+        reception: { ...DEFAULT_USERS.reception, ...(saved?.reception || {}) }
+      };
+    }
+
+    function saveUsers(usersObj) {
+      localStorage.setItem('bh_users', JSON.stringify(usersObj));
+    }
+
+    function isAdmin() {
+      return currentUser && currentUser.role === 'admin';
+    }
+
+    function attemptLogin() {
+      const userKey = document.getElementById('loginUsername').value;
+      const passVal = document.getElementById('loginPassword').value;
+      const users = getUsers();
+      const target = users[userKey];
+      const errEl = document.getElementById('loginError');
+
+      if (target && passVal === target.password) {
+        currentUser = { key: userKey, name: target.name, role: target.role };
+        errEl.classList.add('hidden');
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('loginScreen').classList.add('hidden-login');
+        applyRolePermissions();
+        refreshAll();
+        const cfg = getCloudConfig();
+        if (cfg.provider !== 'none' && cfg.endpointUrl && cfg.autoSync) {
+          pullFromCloud(false);
+        }
+      } else {
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      closeRevenueDetailsModal();
+      closeAdvanceStatementModal();
+      closeRemainingStatementModal();
+      document.getElementById('loginScreen').classList.remove('hidden-login');
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function refreshUserLabels() {
+      const users = getUsers();
+      const adminName = (users.admin.name || 'مدير').trim();
+      const recName = (users.reception.name || 'موظف استقبال').trim();
+
+      const optAdmin = document.getElementById('opt_user_admin');
+      const optRec = document.getElementById('opt_user_reception');
+      if (optAdmin) optAdmin.textContent = `${adminName} — مدير (كافة الصلاحيات)`;
+      if (optRec) optRec.textContent = `${recName} — استقبال (الحجز وإدخال المدفوع وسداد المتبقي)`;
+
+      if (currentUser) {
+        currentUser.name = currentUser.key === 'admin' ? adminName : recName;
+      }
+    }
+
+    function applyRolePermissions() {
+      const badge = document.getElementById('currentUserBadge');
+      const exportBtn = document.getElementById('btnExportExcel');
+      const navBtns = document.querySelectorAll('.nav-btn');
+
+      if (!currentUser) return;
+      refreshUserLabels();
+
+      if (isAdmin()) {
+        badge.innerText = `المدير: ${currentUser.name} (كافة الصلاحيات)`;
+        badge.classList.remove('role-reception');
+        exportBtn.classList.remove('hidden');
+        navBtns.forEach(btn => btn.classList.remove('hidden'));
+        if (!['dashboard', 'vip', 'regular', 'meeting', 'workspace', 'crm', 'settings'].includes(state.currentTab)) {
+          switchTab('dashboard', navBtns[0]);
+        }
+      } else {
+        badge.innerText = `الاستقبال: ${currentUser.name} (الحجز وإدخال المدفوع وسداد المتبقي)`;
+        badge.classList.add('role-reception');
+        exportBtn.classList.add('hidden');
+        navBtns.forEach(btn => {
+          const txt = btn.innerText;
+          const allowed = txt.includes('VIP') || txt.includes('عادي') || txt.includes('اجتماعات') || txt.includes('ورك استيشن');
+          btn.classList.toggle('hidden', !allowed);
+        });
+        if (!['vip', 'regular', 'meeting', 'workspace'].includes(state.currentTab)) {
+          const firstRoomBtn = Array.from(navBtns).find(b => b.innerText.includes('VIP'));
+          switchTab('vip', firstRoomBtn);
+        }
+      }
+    }
+
+    function loadUserAccountsForm() {
+      const users = getUsers();
+      document.getElementById('set_name_admin').value = users.admin.name || 'مدير';
+      document.getElementById('set_name_reception').value = users.reception.name || 'موظف استقبال';
+      document.getElementById('set_pass_admin').value = users.admin.password;
+      document.getElementById('set_pass_reception').value = users.reception.password;
+      refreshUserLabels();
+    }
+
+    function saveUserAccounts() {
+      if (!isAdmin()) {
+        alert('تعديل أسماء المستخدمين وكلمات السر من صلاحيات المدير فقط.');
+        return;
+      }
+      const nAdmin = document.getElementById('set_name_admin').value.trim();
+      const nRec = document.getElementById('set_name_reception').value.trim();
+      const pAdmin = document.getElementById('set_pass_admin').value.trim();
+      const pRec = document.getElementById('set_pass_reception').value.trim();
+
+      if (!nAdmin || !nRec) {
+        alert('يرجى إدخال اسم المدير واسم موظف الاستقبال.');
+        return;
+      }
+      if (!pAdmin || !pRec) {
+        alert('يرجى إدخال كلمة سر صالحة لكلا المستخدمين.');
+        return;
+      }
+
+      const users = getUsers();
+      users.admin.name = nAdmin;
+      users.reception.name = nRec;
+      users.admin.password = pAdmin;
+      users.reception.password = pRec;
+      saveUsers(users);
+      refreshUserLabels();
+      applyRolePermissions();
+      saveState();
+      alert('تم حفظ اسم المدير واسم الاستقبال وكلمات السر بنجاح.');
+    }
+
+    function syncPeriodInputs() {
+      const bounds = getMonthBounds(state.date);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(state.fromDate || '')) state.fromDate = bounds.from;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(state.toDate || '')) state.toDate = bounds.to;
+      if (state.fromDate > state.toDate) {
+        const tmp = state.fromDate;
+        state.fromDate = state.toDate;
+        state.toDate = tmp;
+      }
+      const fromEl = document.getElementById('rangeFromDate');
+      const toEl = document.getElementById('rangeToDate');
+      if (fromEl) fromEl.value = state.fromDate;
+      if (toEl) toEl.value = state.toDate;
+    }
+
+    function onPeriodRangeChange() {
+      const fromEl = document.getElementById('rangeFromDate');
+      const toEl = document.getElementById('rangeToDate');
+      const bounds = getMonthBounds(state.date);
+      let f = fromEl?.value || bounds.from;
+      let t = toEl?.value || bounds.to;
+      if (f > t) {
+        const tmp = f;
+        f = t;
+        t = tmp;
+        if (fromEl) fromEl.value = f;
+        if (toEl) toEl.value = t;
+      }
+      state.fromDate = f;
+      state.toDate = t;
+      refreshAll();
+    }
+
+    function resetPeriodToMonth() {
+      const bounds = getMonthBounds(state.date);
+      state.fromDate = bounds.from;
+      state.toDate = bounds.to;
+      syncPeriodInputs();
+      refreshAll();
+    }
+
+    function resetPeriodToToday() {
+      const active = state.date || getTodayParts().iso;
+      state.fromDate = active;
+      state.toDate = active;
+      syncPeriodInputs();
+      refreshAll();
+    }
+
+    function init() {
+      document.getElementById('loginLogoImg').src = LOGO_SRC;
+      loadUserAccountsForm();
+      loadCloudSettingsForm();
+      applyDateToState(state.date || getTodayParts().iso);
+      document.getElementById('datePicker').value = state.date;
+      document.getElementById('mDate').value = state.date;
+      document.getElementById('mEntryDate').value = getTodayParts().iso;
+      syncPeriodInputs();
+
+      renderSettingsForm();
+      refreshAll();
+    }
+
+    function saveState() {
+      localStorage.setItem('bh_rooms', JSON.stringify(state.rooms));
+      localStorage.setItem('bh_bookings', JSON.stringify(state.bookings));
+      localStorage.setItem('bh_expenses', JSON.stringify(state.expenses));
+      const cfg = getCloudConfig();
+      if (cfg.provider !== 'none' && cfg.endpointUrl && cfg.autoSync) {
+        pushToCloud(false);
+      }
+    }
+
+    function saveCurrentEdits() {
+      if (state.currentTab === 'settings') {
+        if (isAdmin()) {
+          Object.keys(state.rooms).forEach(k => {
+            const baseEl = document.getElementById(`set_base_${k}`);
+            const extraEl = document.getElementById(`set_extra_${k}`);
+            if (baseEl) state.rooms[k].base = Number(baseEl.value) || 0;
+            if (extraEl) state.rooms[k].extra = Number(extraEl.value) || 0;
+          });
+          const nAdmin = document.getElementById('set_name_admin')?.value.trim();
+          const nRec = document.getElementById('set_name_reception')?.value.trim();
+          const pAdmin = document.getElementById('set_pass_admin')?.value.trim();
+          const pRec = document.getElementById('set_pass_reception')?.value.trim();
+          if (nAdmin && nRec && pAdmin && pRec) {
+            const users = getUsers();
+            users.admin.name = nAdmin;
+            users.reception.name = nRec;
+            users.admin.password = pAdmin;
+            users.reception.password = pRec;
+            saveUsers(users);
+            refreshUserLabels();
+            applyRolePermissions();
+          }
+        }
+      }
+      saveState();
+      refreshAll();
+
+      const statusEl = document.getElementById('topSaveStatus');
+      if (statusEl) {
+        statusEl.style.display = 'inline-flex';
+        clearTimeout(window._saveBadgeTimer);
+        window._saveBadgeTimer = setTimeout(() => {
+          statusEl.style.display = 'none';
+        }, 2500);
+      }
+    }
+
+    function changeDate() {
+      const picked = document.getElementById('datePicker').value || getTodayParts().iso;
+      applyDateToState(picked);
+      document.getElementById('mDate').value = state.date;
+      refreshAll();
+    }
+
+    function switchTab(tab, btn) {
+      if (!currentUser) return;
+      if (!isAdmin() && !['vip', 'regular', 'meeting', 'workspace'].includes(tab)) {
+        alert('صلاحية موظف الاستقبال تقتصر على الحجز في المساحات فقط.');
+        return;
+      }
+      state.currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+
+      const titleEl = document.getElementById('pageTitle');
+      if (tab === 'dashboard') {
+        document.getElementById('tab-dashboard').classList.remove('hidden');
+        titleEl.innerText = 'لوحة القيادة وإجمالي النشاط';
+      } else if (['vip', 'regular', 'meeting', 'workspace'].includes(tab)) {
+        document.getElementById('tab-room').classList.remove('hidden');
+        titleEl.innerText = `إدارة حجوزات: ${state.rooms[tab].name}`;
+        renderRoomTable(tab);
+      } else if (tab === 'crm') {
+        document.getElementById('tab-crm').classList.remove('hidden');
+        titleEl.innerText = 'قاعدة بيانات العملاء (CRM)';
+        renderCRM();
+      } else if (tab === 'settings') {
+        document.getElementById('tab-settings').classList.remove('hidden');
+        titleEl.innerText = 'إعدادات النظام والتسعير';
+      }
+    }
+
+    function getKey(month, day, room, slot, seat = '') {
+      return `${month}|${day}|${room}|${slot}|${seat}`;
+    }
+
+    function getBookedContinuationCount(b) {
+      if (!b) return 0;
+      return Math.max(0, parseInt(b.extraHours, 10) || 0);
+    }
+
+    function getCoveredSlotsMap(month, day, roomKey, seat = '') {
+      const rm = state.rooms[roomKey];
+      const map = {};
+      if (!rm) return map;
+
+      rm.slots.forEach((slot, startIdx) => {
+        const key = getKey(month, String(day), roomKey, slot, seat);
+        const b = state.bookings[key];
+        if (!b) return;
+
+        if (!map[slot]) {
+          map[slot] = {
+            primaryKey: key,
+            booking: b,
+            startSlot: slot,
+            isContinuation: false,
+            offset: 0
+          };
+        }
+
+        const extraHrs = getBookedContinuationCount(b);
+        for (let step = 1; step <= extraHrs; step++) {
+          const nextSlot = rm.slots[startIdx + step];
+          if (!nextSlot) break;
+          if (!map[nextSlot]) {
+            map[nextSlot] = {
+              primaryKey: key,
+              booking: b,
+              startSlot: slot,
+              isContinuation: true,
+              offset: step
+            };
+          }
+        }
+      });
+
+      return map;
+    }
+
+    function checkSlotConflicts(month, day, roomKey, slot, seat, extraHours, ignorePrimaryKey = null) {
+      const rm = state.rooms[roomKey];
+      const startIdx = rm.slots.indexOf(slot);
+      if (startIdx === -1) return { hasConflict: false, conflicts: [], outOfRangeCount: 0, includedSlots: [] };
+
+      const hrs = Math.max(0, parseInt(extraHours, 10) || 0);
+      const conflicts = [];
+      const includedSlots = [slot];
+      let outOfRangeCount = 0;
+
+      const coveredMap = getCoveredSlotsMap(month, day, roomKey, seat);
+
+      for (let step = 1; step <= hrs; step++) {
+        const targetIdx = startIdx + step;
+        if (targetIdx >= rm.slots.length) {
+          outOfRangeCount++;
+          continue;
+        }
+        const targetSlot = rm.slots[targetIdx];
+        includedSlots.push(targetSlot);
+
+        const existing = coveredMap[targetSlot];
+        if (existing && existing.primaryKey !== ignorePrimaryKey) {
+          conflicts.push({
+            slot: targetSlot,
+            clientName: existing.booking.name || 'عميل آخر',
+            startSlot: existing.startSlot
+          });
+        }
+      }
+
+      return {
+        hasConflict: conflicts.length > 0 || outOfRangeCount > 0,
+        conflicts,
+        outOfRangeCount,
+        includedSlots
+      };
+    }
+
+    function refreshAll() {
+      syncPeriodInputs();
+      const periodShort = state.fromDate === state.toDate ? state.fromDate : `من ${state.fromDate} إلى ${state.toDate}`;
+      document.querySelectorAll('.lbl-day').forEach(el => el.innerText = state.date);
+      document.querySelectorAll('.lbl-month').forEach(el => el.innerText = state.month);
+      document.querySelectorAll('.lbl-period-short').forEach(el => el.innerText = periodShort);
+
+      const lblPeriodText = document.getElementById('lblPeriodText');
+      if (lblPeriodText) lblPeriodText.innerText = periodShort;
+
+      calculateDashboard();
+      if (['vip', 'regular', 'meeting', 'workspace'].includes(state.currentTab)) {
+        renderRoomTable(state.currentTab);
+      } else if (state.currentTab === 'crm') {
+        renderCRM();
+      }
+      if (document.getElementById('revenueDetailsModal')?.classList.contains('open')) {
+        renderRevenueDetailsModal();
+      }
+      if (document.getElementById('advanceStatementModal')?.classList.contains('open')) {
+        renderAdvanceStatementModal();
+      }
+      if (document.getElementById('remainingStatementModal')?.classList.contains('open')) {
+        openRemainingStatementModal(true);
+      }
+    }
+
+    function calculateDashboard() {
+      let dayPaid = 0, dayDue = 0, dayAdvancePaid = 0;
+      let periodPaid = 0, periodDue = 0;
+      let count = 0;
+      let advanceTotal = 0, advanceCount = 0;
+
+      const roomStats = {
+        vip: { dPaid: 0, dDue: 0, pPaid: 0, pDue: 0 },
+        regular: { dPaid: 0, dDue: 0, pPaid: 0, pDue: 0 },
+        meeting: { dPaid: 0, dDue: 0, pPaid: 0, pDue: 0 },
+        workspace: { dPaid: 0, dDue: 0, pPaid: 0, pDue: 0 }
+      };
+
+      const periodRecords = [];
+
+      Object.entries(state.bookings).forEach(([key, b]) => {
+        const [m, d, r, slot, seat] = key.split('|');
+        if (!roomStats[r]) return;
+
+        const bookingIso = getBookingIso(key, b);
+        const entryIso = getEntryIso(key, b);
+        const tot = Number(b.total) || 0;
+        const paid = Number(b.paid) || 0;
+        const due = tot - paid;
+        const isAdv = isAdvanceRevenueRecord(key, b);
+
+        if (isAdv) {
+          advanceTotal += paid;
+          advanceCount += 1;
+        }
+
+        const isEntryToday = entryIso === state.date;
+        const isBookingToday = bookingIso === state.date;
+
+        if (isEntryToday) {
+          dayPaid += paid;
+          roomStats[r].dPaid += paid;
+          if (isAdv) dayAdvancePaid += paid;
+        }
+        if (isBookingToday) {
+          dayDue += due;
+          roomStats[r].dDue += due;
+        }
+
+        const entryInRange = entryIso >= state.fromDate && entryIso <= state.toDate;
+        const bookingInRange = bookingIso >= state.fromDate && bookingIso <= state.toDate;
+
+        if (entryInRange) {
+          periodPaid += paid;
+          roomStats[r].pPaid += paid;
+        }
+        if (bookingInRange) {
+          periodDue += due;
+          roomStats[r].pDue += due;
+          count++;
+          periodRecords.push({
+            key,
+            iso: bookingIso,
+            entryIso,
+            day: Number(bookingIso.split('-')[2] || d),
+            month: bookingIso.slice(0, 7),
+            room: r,
+            slot,
+            seat: seat || '',
+            ...b,
+            due,
+            isAdvance: isAdv
+          });
+        } else if (entryInRange && paid > 0) {
+          periodRecords.push({
+            key,
+            iso: bookingIso,
+            entryIso,
+            day: Number(bookingIso.split('-')[2] || d),
+            month: bookingIso.slice(0, 7),
+            room: r,
+            slot,
+            seat: seat || '',
+            ...b,
+            due,
+            isAdvance: isAdv,
+            onlyEntryInRange: true
+          });
+        }
+      });
+
+      const dayTotalRevenue = dayPaid;
+
+      const lblPeriodCount = document.getElementById('lblPeriodCount');
+      if (lblPeriodCount) lblPeriodCount.innerText = count;
+
+      document.getElementById('kpiDayTotal').innerText = `${dayTotalRevenue.toLocaleString()} ج.م`;
+      document.getElementById('kpiDayPaid').innerText = `${dayPaid.toLocaleString()}`;
+      const dayAdvEl = document.getElementById('kpiDayAdvance');
+      if (dayAdvEl) dayAdvEl.innerText = `${dayAdvancePaid.toLocaleString()}`;
+      document.getElementById('kpiDayDue').innerText = `${dayDue.toLocaleString()}`;
+
+      const dayExpensesList = getDayExpenses(state.date);
+      const dayExpensesTotal = dayExpensesList.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+      const netRevenue = dayTotalRevenue - dayExpensesTotal;
+
+      const expEl = document.getElementById('kpiDayExpenses');
+      if (expEl) expEl.innerText = `${dayExpensesTotal.toLocaleString()} ج.م`;
+      const expCntEl = document.getElementById('kpiExpensesCount');
+      if (expCntEl) expCntEl.innerText = dayExpensesList.length;
+
+      const netEl = document.getElementById('kpiNetRevenue');
+      if (netEl) {
+        netEl.innerText = `${netRevenue.toLocaleString()} ج.م`;
+        netEl.style.color = netRevenue < 0 ? 'var(--danger)' : 'var(--navy)';
+      }
+
+      const advTotEl = document.getElementById('kpiAdvanceTotal');
+      if (advTotEl) advTotEl.innerText = `${advanceTotal.toLocaleString()} ج.م`;
+      const advCntEl = document.getElementById('kpiAdvanceCount');
+      if (advCntEl) advCntEl.innerText = advanceCount;
+
+      document.getElementById('kpiBookingsCount').innerText = count;
+      document.getElementById('kpiTotalDue').innerText = `${periodDue.toLocaleString()} ج.م`;
+
+      // Summary Table
+      const tbody = document.getElementById('summaryTableBody');
+      tbody.innerHTML = '';
+      Object.keys(state.rooms).forEach(rKey => {
+        const rm = state.rooms[rKey];
+        const st = roomStats[rKey];
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${rm.name}</strong></td>
+            <td>${rm.base} ج.م</td>
+            <td>${rm.extra} ج.م</td>
+            <td class="clickable-rev" title="اضغط لعرض تفصيل إيرادات اليوم لـ ${rm.name} (للمدير)" onclick="openRevenueDetailsModal('day', '${rKey}')"><strong>${st.dPaid}</strong></td>
+            <td style="color:var(--success)">${st.dPaid}</td>
+            <td style="color:${st.dDue > 0 ? 'var(--danger)' : 'inherit'}">${st.dDue}</td>
+            <td class="clickable-rev" title="اضغط لعرض تفصيل إيرادات الفترة لـ ${rm.name} (للمدير)" onclick="openRevenueDetailsModal('period', '${rKey}')"><strong>${st.pPaid}</strong></td>
+            <td style="color:var(--success)">${st.pPaid}</td>
+            <td style="color:${st.pDue > 0 ? 'var(--danger)' : 'inherit'}">${st.pDue}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML += `
+        <tr style="background:#f1f5f9; font-weight:800;">
+          <td colspan="3">الإجمالي العام للنشاط</td>
+          <td class="clickable-rev" title="اضغط لعرض تفصيل إجمالي إيرادات اليوم (للمدير)" onclick="openRevenueDetailsModal('day', 'all')">${dayTotalRevenue} ج.م</td>
+          <td style="color:var(--success)">${dayPaid} ج.م</td>
+          <td style="color:var(--danger)">${dayDue} ج.م</td>
+          <td class="clickable-rev" title="اضغط لعرض تفصيل إجمالي إيرادات الفترة (للمدير)" onclick="openRevenueDetailsModal('period', 'all')">${periodPaid} ج.م</td>
+          <td style="color:var(--success)">${periodPaid} ج.م</td>
+          <td style="color:var(--danger)">${periodDue} ج.م</td>
+        </tr>
+      `;
+
+      // Recent Bookings
+      const rBody = document.getElementById('recentBookingsBody');
+      rBody.innerHTML = '';
+      periodRecords.sort((a, b) => (b.iso || '').localeCompare(a.iso || ''));
+      if (periodRecords.length === 0) {
+        rBody.innerHTML = `<tr><td colspan="10" style="color:var(--muted);padding:20px;">لا توجد حجوزات مسجلة في هذه الفترة الزمنية.</td></tr>`;
+      } else {
+        periodRecords.forEach(rec => {
+          const extraText = rec.extraHours ? ` + ${rec.extraHours} س إضافية` : '';
+          const advBadge = rec.isAdvance ? `<span class="badge-advance">إيراد مقدم</span>` : '';
+          const safeRoom = String(rec.room).replace(/'/g, "\\'");
+          const safeDay = String(rec.day).replace(/'/g, "\\'");
+          const safeSlot = String(rec.slot).replace(/'/g, "\\'");
+          const safeSeat = String(rec.seat).replace(/'/g, "\\'");
+          const safeMonth = String(rec.month).replace(/'/g, "\\'");
+          const safeIso = String(rec.iso).replace(/'/g, "\\'");
+          rBody.innerHTML += `
+            <tr>
+              <td><strong>${rec.iso}</strong></td>
+              <td>${rec.entryIso}${advBadge}</td>
+              <td><strong>${state.rooms[rec.room].name}</strong></td>
+              <td>${rec.slot} ${rec.seat ? `(${rec.seat})` : ''}${extraText}</td>
+              <td>${rec.name}</td>
+              <td>${rec.phone || '-'}</td>
+              <td>${rec.total} ج.م</td>
+              <td style="color:var(--success)">${rec.paid} ج.م</td>
+              <td style="color:${rec.due > 0 ? 'var(--danger)' : 'inherit'}; font-weight:700;">${rec.due} ج.م</td>
+              <td>
+                <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="editBooking('${safeRoom}', '${safeDay}', '${safeSlot}', '${safeSeat}', '${safeMonth}', '${safeIso}')">تعديل</button>
+                <button class="btn btn-gold" style="padding:4px 8px;font-size:11px;" onclick="printReceipt('${rec.key}')">🧾 إيصال</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+    }
+
+    // Advance Revenues Statement Modal
+    function openAdvanceStatementModal() {
+      if (!currentUser) return;
+      renderAdvanceStatementModal();
+      document.getElementById('advanceStatementModal').classList.add('open');
+    }
+
+    function closeAdvanceStatementModal() {
+      document.getElementById('advanceStatementModal').classList.remove('open');
+    }
+
+    function renderAdvanceStatementModal() {
+      const tbody = document.getElementById('advanceStatementBody');
+      tbody.innerHTML = '';
+
+      const advItems = [];
+      Object.entries(state.bookings).forEach(([key, b]) => {
+        if (!isAdvanceRevenueRecord(key, b)) return;
+        const [m, d, r, slot, seat] = key.split('|');
+        const bookingIso = getBookingIso(key, b);
+        const entryIso = getEntryIso(key, b);
+        const tot = Number(b.total) || 0;
+        const paid = Number(b.paid) || 0;
+        const due = tot - paid;
+
+        advItems.push({
+          key,
+          month: bookingIso.slice(0, 7) || m,
+          day: String(Number(bookingIso.split('-')[2] || d)),
+          bookingIso,
+          entryIso,
+          room: r,
+          roomName: state.rooms[r]?.name || r,
+          slot,
+          seat: seat || '',
+          name: b.name || '-',
+          phone: b.phone || '-',
+          total: tot,
+          paid,
+          due
+        });
+      });
+
+      advItems.sort((a, b) => b.entryIso.localeCompare(a.entryIso) || b.bookingIso.localeCompare(a.bookingIso));
+
+      let sumTot = 0, sumPaid = 0, sumDue = 0;
+      if (advItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--muted); padding:18px;">لا توجد إيرادات مقدمة مسجلة حالياً.</td></tr>`;
+      } else {
+        advItems.forEach((item, idx) => {
+          sumTot += item.total;
+          sumPaid += item.paid;
+          sumDue += item.due;
+          const slotDisp = item.seat ? `${item.slot} (${item.seat})` : item.slot;
+          const safeRoom = String(item.room).replace(/'/g, "\\'");
+          const safeDay = String(item.day).replace(/'/g, "\\'");
+          const safeSlot = String(item.slot).replace(/'/g, "\\'");
+          const safeSeat = String(item.seat).replace(/'/g, "\\'");
+          const safeMonth = String(item.month).replace(/'/g, "\\'");
+          const safeIso = String(item.bookingIso).replace(/'/g, "\\'");
+
+          tbody.innerHTML += `
+            <tr style="cursor:pointer;" title="اضغط لفتح الحجز وتعديله أو سداد المتبقي" onclick="closeAdvanceStatementModal(); editBooking('${safeRoom}', '${safeDay}', '${safeSlot}', '${safeSeat}', '${safeMonth}', '${safeIso}', true)">
+              <td>${idx + 1}</td>
+              <td><strong>${item.entryIso}</strong></td>
+              <td><span class="badge-advance">${item.bookingIso}</span></td>
+              <td><strong>${item.roomName}</strong></td>
+              <td>${slotDisp}</td>
+              <td><strong style="color:var(--navy); text-decoration:underline;">${item.name}</strong></td>
+              <td>${item.phone}</td>
+              <td>${item.total.toLocaleString()} ج.م</td>
+              <td style="color:var(--advance); font-weight:800;">${item.paid.toLocaleString()} ج.م</td>
+              <td style="color:${item.due > 0 ? 'var(--danger)' : 'inherit'}; font-weight:700;">${item.due.toLocaleString()} ج.م</td>
+            </tr>
+          `;
+        });
+      }
+
+      document.getElementById('advCount').innerText = advItems.length;
+      document.getElementById('advGrandTotal').innerText = `${sumTot.toLocaleString()} ج.م`;
+      document.getElementById('advTotalPaid').innerText = `${sumPaid.toLocaleString()} ج.م`;
+      document.getElementById('advTotalDue').innerText = `${sumDue.toLocaleString()} ج.م`;
+    }
+
+    // Revenue Details Modal (Admin Only)
+    let revModalScope = 'day';
+    let revEditingKey = null;
+
+    function openRevenueDetailsModal(scope = 'day', roomKey = 'all') {
+      if (!currentUser) return;
+      if (!isAdmin()) {
+        alert('عرض تفاصيل الإيرادات وتعديلها أو حذفها متاح للمدير فقط.');
+        return;
+      }
+      revModalScope = scope === 'period' ? 'period' : 'day';
+      revEditingKey = null;
+      cancelRevenueInlineEdit();
+
+      const filterSel = document.getElementById('revFilterRoom');
+      if (filterSel) {
+        filterSel.value = roomKey && state.rooms[roomKey] ? roomKey : 'all';
+      }
+      const searchInp = document.getElementById('revSearchInput');
+      if (searchInp) searchInp.value = '';
+
+      renderRevenueDetailsModal();
+      document.getElementById('revenueDetailsModal').classList.add('open');
+    }
+
+    function closeRevenueDetailsModal() {
+      cancelRevenueInlineEdit();
+      document.getElementById('revenueDetailsModal').classList.remove('open');
+    }
+
+    function getFilteredRevenueItems() {
+      const roomFilter = document.getElementById('revFilterRoom')?.value || 'all';
+      const query = (document.getElementById('revSearchInput')?.value || '').trim().toLowerCase();
+      const items = [];
+
+      Object.entries(state.bookings).forEach(([key, b]) => {
+        const [m, d, r, slot, seat] = key.split('|');
+        const bookingIso = getBookingIso(key, b);
+        const entryIso = getEntryIso(key, b);
+
+        const matchesScope = revModalScope === 'day'
+          ? entryIso === state.date
+          : (entryIso >= state.fromDate && entryIso <= state.toDate);
+        if (!matchesScope) return;
+        if (roomFilter !== 'all' && r !== roomFilter) return;
+
+        const name = b.name || '-';
+        const phone = b.phone || '-';
+        const roomName = state.rooms[r]?.name || r;
+        const slotDisp = seat ? `${slot} (${seat})` : slot;
+
+        if (query) {
+          const hay = `${name} ${phone} ${roomName} ${slotDisp} ${bookingIso} ${entryIso}`.toLowerCase();
+          if (!hay.includes(query)) return;
+        }
+
+        const total = Number(b.total) || 0;
+        const paid = Number(b.paid) || 0;
+        const due = total - paid;
+
+        items.push({
+          key,
+          month: m,
+          day: String(d),
+          room: r,
+          roomName,
+          slot,
+          seat: seat || '',
+          slotDisp,
+          bookingIso,
+          entryIso,
+          name,
+          phone,
+          extraHours: Number(b.extraHours) || 0,
+          total,
+          paid,
+          due,
+          isAdvance: isAdvanceRevenueRecord(key, b)
+        });
+      });
+
+      items.sort((a, b) => {
+        if (a.entryIso !== b.entryIso) return b.entryIso.localeCompare(a.entryIso);
+        return a.slot.localeCompare(b.slot);
+      });
+
+      return items;
+    }
+
+    function renderRevenueDetailsModal() {
+      if (!isAdmin()) return;
+      const scopeLabel = revModalScope === 'day'
+        ? `إيرادات اليوم (${state.date})`
+        : `إيرادات الفترة (من ${state.fromDate} إلى ${state.toDate})`;
+      document.getElementById('revModalTitle').innerText = `تفصيل ${scopeLabel}`;
+
+      const items = getFilteredRevenueItems();
+      const tbody = document.getElementById('revenueDetailsBody');
+      tbody.innerHTML = '';
+
+      let sumTotal = 0, sumPaid = 0, sumDue = 0;
+
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="color:var(--muted); padding:18px;">لا توجد إيرادات مسجلة مطابقة للبحث في هذه الفترة.</td></tr>`;
+      } else {
+        items.forEach((item, idx) => {
+          sumTotal += item.total;
+          sumPaid += item.paid;
+          sumDue += item.due;
+
+          const extraBadge = item.extraHours > 0 ? ` <small style="color:var(--gold); font-weight:700;">(+${item.extraHours} س)</small>` : '';
+          const advBadge = item.isAdvance ? `<br><span class="badge-advance">مقدم</span>` : '';
+          const encodedKey = encodeURIComponent(item.key);
+
+          tbody.innerHTML += `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${item.entryIso}</strong>${advBadge}</td>
+              <td>${item.bookingIso}</td>
+              <td><strong>${item.roomName}</strong></td>
+              <td>${item.slotDisp}${extraBadge}</td>
+              <td><strong>${item.name}</strong><br><small style="color:var(--muted);">${item.phone}</small></td>
+              <td><strong>${item.total.toLocaleString()}</strong> ج.م</td>
+              <td style="color:var(--success); font-weight:700;">${item.paid.toLocaleString()} ج.م</td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-primary" style="padding:4px 9px; font-size:11px;" type="button" onclick="startRevenueInlineEdit('${encodedKey}')">✏️ تعديل</button>
+                <button class="btn btn-danger" style="padding:4px 9px; font-size:11px;" type="button" onclick="deleteRevenueItemFromModal('${encodedKey}')">🗑️ حذف</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      document.getElementById('revSummaryCount').innerText = items.length;
+      document.getElementById('revSummaryTotal').innerText = `${sumTotal.toLocaleString()} ج.م`;
+      document.getElementById('revSummaryPaid').innerText = `${sumPaid.toLocaleString()} ج.م`;
+      document.getElementById('revSummaryDue').innerText = `${sumDue.toLocaleString()} ج.م`;
+    }
+
+    function startRevenueInlineEdit(encodedKey) {
+      if (!isAdmin()) {
+        alert('تعديل الإيرادات متاح للمدير فقط.');
+        return;
+      }
+      const key = decodeURIComponent(encodedKey);
+      const b = state.bookings[key];
+      if (!b) return;
+
+      revEditingKey = key;
+      const [m, d, r, slot, seat] = key.split('|');
+      const roomName = state.rooms[r]?.name || r;
+      document.getElementById('revEditKeyLabel').innerText = `${getBookingIso(key, b)} — ${roomName} (${slot}${seat ? ' / ' + seat : ''})`;
+      document.getElementById('revEditName').value = b.name || '';
+      document.getElementById('revEditPhone').value = b.phone || '';
+      document.getElementById('revEditEntryDate').value = getEntryIso(key, b);
+      document.getElementById('revEditExtraHours').value = Number(b.extraHours) || 0;
+      document.getElementById('revEditTotal').value = Number(b.total) || 0;
+      document.getElementById('revEditPaid').value = Number(b.paid) || 0;
+      updateRevEditorDuePreview();
+
+      document.getElementById('revInlineEditor').classList.remove('hidden');
+      document.getElementById('revEditTotal')?.focus();
+    }
+
+    function updateRevEditorDuePreview() {
+      const tot = Number(document.getElementById('revEditTotal')?.value) || 0;
+      const paid = Number(document.getElementById('revEditPaid')?.value) || 0;
+      const due = tot - paid;
+      const previewEl = document.getElementById('revEditDuePreview');
+      if (previewEl) {
+        previewEl.value = `${due.toLocaleString()} ج.م`;
+        previewEl.style.color = due > 0 ? 'var(--danger)' : 'var(--success)';
+      }
+    }
+
+    function cancelRevenueInlineEdit() {
+      revEditingKey = null;
+      const editor = document.getElementById('revInlineEditor');
+      if (editor) editor.classList.add('hidden');
+    }
+
+    function saveRevenueInlineEdit() {
+      if (!isAdmin()) {
+        alert('تعديل الإيرادات متاح للمدير فقط.');
+        return;
+      }
+      if (!revEditingKey || !state.bookings[revEditingKey]) return;
+
+      const name = document.getElementById('revEditName').value.trim();
+      if (!name) {
+        alert('يرجى إدخال اسم العميل.');
+        return;
+      }
+
+      const [m, d, r, slot, seat] = revEditingKey.split('|');
+      const extraHours = Math.max(0, parseInt(document.getElementById('revEditExtraHours').value, 10) || 0);
+      const conflictCheck = checkSlotConflicts(m, d, r, slot, seat || '', extraHours, revEditingKey);
+      if (conflictCheck.hasConflict) {
+        alert('لا يمكن زيادة الساعات الإضافية لوجود تعارض مع حجز آخر أو تجاوز نهاية الجدول.');
+        return;
+      }
+
+      const total = Math.max(0, Number(document.getElementById('revEditTotal').value) || 0);
+      const paid = Math.max(0, Number(document.getElementById('revEditPaid').value) || 0);
+      const entryDate = normalizeIso(document.getElementById('revEditEntryDate')?.value, getEntryIso(revEditingKey, state.bookings[revEditingKey]));
+
+      state.bookings[revEditingKey] = {
+        ...state.bookings[revEditingKey],
+        name,
+        phone: document.getElementById('revEditPhone').value.trim(),
+        entryDate,
+        extraHours,
+        total,
+        paid
+      };
+
+      saveState();
+      cancelRevenueInlineEdit();
+      refreshAll();
+    }
+
+    function deleteRevenueItemFromModal(encodedOrRawKey) {
+      if (!isAdmin()) {
+        alert('حذف الإيرادات متاح للمدير فقط.');
+        return;
+      }
+      const key = decodeURIComponent(encodedOrRawKey || '');
+      if (!key || !state.bookings[key]) return;
+
+      const b = state.bookings[key];
+      if (confirm(`هل أنت متأكد من حذف بند الإيراد الخاص بالعميل (${b.name || '-'}) بقيمة (${Number(b.total) || 0} ج.م)؟`)) {
+        delete state.bookings[key];
+        if (revEditingKey === key) cancelRevenueInlineEdit();
+        saveState();
+        refreshAll();
+      }
+    }
+
+    function renderRoomTable(roomKey) {
+      const rm = state.rooms[roomKey];
+      document.getElementById('roomHeaderTitle').innerText = `جدول حجوزات: ${rm.name} — (${state.date})`;
+      document.getElementById('roomPricingInfo').innerHTML = `
+        <div>قيمة الساعة: <span>${rm.base} ج.م</span></div>
+        <div>|</div>
+        <div>الساعة الإضافية / الباقة: <span>${rm.extra} ج.م</span></div>
+      `;
+
+      const thSeat = document.getElementById('thSeat');
+      if (rm.hasSeats) thSeat.classList.remove('hidden');
+      else thSeat.classList.add('hidden');
+
+      const tbody = document.getElementById('roomScheduleBody');
+      tbody.innerHTML = '';
+
+      const seatsList = rm.hasSeats ? WORKSPACE_SEATS : [''];
+      const coveredBySeat = {};
+      seatsList.forEach(seat => {
+        coveredBySeat[seat] = getCoveredSlotsMap(state.month, state.day, roomKey, seat);
+      });
+
+      rm.slots.forEach(slot => {
+        seatsList.forEach(seat => {
+          const entry = coveredBySeat[seat][slot];
+          const key = getKey(state.month, state.day, roomKey, slot, seat);
+
+          if (!entry) {
+            tbody.innerHTML += `
+              <tr>
+                <td><span class="slot-badge">${slot}</span></td>
+                ${rm.hasSeats ? `<td><span class="seat-tag">${seat}</span></td>` : ''}
+                <td><strong>-</strong></td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                <td>0</td>
+                <td><span class="status-empty">متاح للحجز</span></td>
+                <td>
+                  <button class="btn btn-gold" style="padding:5px 12px;font-size:12px;"
+                    onclick="editBooking('${roomKey}', '${state.day}', '${slot}', '${seat}', '${state.month}', '${state.date}', false, true)">
+                    + حجز
+                  </button>
+                </td>
+              </tr>
+            `;
+            return;
+          }
+
+          const b = entry.booking;
+          const extraHrs = getBookedContinuationCount(b);
+
+          if (entry.isContinuation) {
+            tbody.innerHTML += `
+              <tr class="continuation-row">
+                <td><span class="slot-badge">${slot}</span></td>
+                ${rm.hasSeats ? `<td><span class="seat-tag">${seat}</span></td>` : ''}
+                <td><strong>${b.name}</strong> <small>(تابع لـ ${entry.startSlot})</small></td>
+                <td>${b.phone || '-'}</td>
+                <td>ساعة إضافية #${entry.offset}</td>
+                <td>مدرج ضمن الحجز</td>
+                <td>-</td>
+                <td>-</td>
+                <td><span class="status-cont">محجوز (إضافي)</span></td>
+                <td>
+                  <button class="btn btn-outline" style="padding:5px 10px;font-size:11px;"
+                    onclick="editBooking('${roomKey}', '${state.day}', '${entry.startSlot}', '${seat}', '${state.month}', '${state.date}')">
+                    فتح الحجز الرئيسي
+                  </button>
+                </td>
+              </tr>
+            `;
+            return;
+          }
+
+          const tot = Number(b.total) || 0;
+          const paid = Number(b.paid) || 0;
+          const due = tot - paid;
+          const statusHtml = due <= 0
+            ? `<span class="status-paid">خالص</span>`
+            : `<span class="status-due">متبقي ${due} ج.م</span>`;
+
+          const advTag = isAdvanceRevenueRecord(entry.primaryKey, b)
+            ? `<br><span class="badge-advance">مقدم بتاريخ ${getEntryIso(entry.primaryKey, b)}</span>`
+            : '';
+
+          const baseName = b.rateType === 'extra' ? 'إضافي / باقة' : b.rateType === 'custom' ? 'مخصص' : 'ساعة أساسية';
+          const rateLabel = extraHrs > 0 ? `${baseName} (+${extraHrs} ساعة تالية)` : baseName;
+
+          tbody.innerHTML += `
+            <tr>
+              <td><span class="slot-badge">${slot}</span></td>
+              ${rm.hasSeats ? `<td><span class="seat-tag">${seat}</span></td>` : ''}
+              <td><strong>${b.name}</strong>${advTag}</td>
+              <td>${b.phone || '-'}</td>
+              <td>${rateLabel}</td>
+              <td>${tot} ج.م</td>
+              <td style="color:var(--success)">${paid} ج.م</td>
+              <td style="color:${due > 0 ? 'var(--danger)' : 'inherit'}; font-weight:700;">${due} ج.م</td>
+              <td>${statusHtml}</td>
+              <td>
+                <button class="btn btn-primary" style="padding:5px 12px;font-size:12px;"
+                  onclick="editBooking('${roomKey}', '${state.day}', '${slot}', '${seat}', '${state.month}', '${state.date}')">
+                  ✏️ تعديل
+                </button>
+                ${isAdmin() ? `<button class="btn btn-outline" style="padding:5px 8px;font-size:12px;" onclick="printReceipt('${key}')">🖨️</button>` : ''}
+              </td>
+            </tr>
+          `;
+        });
+      });
+    }
+
+    // Modal Logic
+    function getModalDateParts() {
+      const mDateVal = document.getElementById('mDate')?.value;
+      const iso = normalizeIso(mDateVal, state.date || getTodayParts().iso);
+      const [y, m, d] = iso.split('-');
+      return { iso, month: `${y}-${m}`, day: String(parseInt(d, 10) || 1) };
+    }
+
+    function getModalMonth() {
+      return getModalDateParts().month;
+    }
+
+    function onModalDateChange() {
+      const mDateEl = document.getElementById('mDate');
+      if (!mDateEl || !mDateEl.value) return;
+      const newIso = normalizeIso(mDateEl.value, state.date);
+      mDateEl.value = newIso;
+      updateAdvanceNoticePreview();
+      recalcModalTotal();
+    }
+
+    function onModalEntryDateChange() {
+      const entryEl = document.getElementById('mEntryDate');
+      if (!entryEl) return;
+      entryEl.value = normalizeIso(entryEl.value, getTodayParts().iso);
+      updateAdvanceNoticePreview();
+    }
+
+    function updateAdvanceNoticePreview() {
+      const bIso = normalizeIso(document.getElementById('mDate')?.value, state.date);
+      const eIso = normalizeIso(document.getElementById('mEntryDate')?.value, getTodayParts().iso);
+      const paid = Number(document.getElementById('mPaid')?.value) || 0;
+      const noticeEl = document.getElementById('advanceBookingNotice');
+      if (!noticeEl) return;
+
+      if (bIso > eIso) {
+        noticeEl.innerHTML = `حجز مسبق: سيتم حجز الموعد في يوم <strong>${bIso}</strong>، ويُضاف المبلغ المدفوع (<strong>${paid.toLocaleString()} ج.م</strong>) إلى <strong>إجمالي إيرادات يوم التسجيل (${eIso})</strong> وضمن <strong>إيرادات مقدمة</strong>.`;
+        noticeEl.classList.remove('hidden');
+      } else {
+        noticeEl.classList.add('hidden');
+      }
+    }
+
+    function findFirstFreeSlot(month, day, roomKey) {
+      const rm = state.rooms[roomKey];
+      if (!rm) return { slot: DAILY_SLOTS[0], seat: '' };
+      const seatsList = rm.hasSeats ? WORKSPACE_SEATS : [''];
+      const coveredBySeat = {};
+      seatsList.forEach(seat => {
+        coveredBySeat[seat] = getCoveredSlotsMap(month, String(day), roomKey, seat);
+      });
+      for (const slot of rm.slots) {
+        for (const seat of seatsList) {
+          if (!coveredBySeat[seat][slot]) {
+            return { slot, seat };
+          }
+        }
+      }
+      return { slot: rm.slots[0], seat: rm.hasSeats ? 'B1' : '' };
+    }
+
+    function openQuickBooking() {
+      applyDateToState(state.date || getTodayParts().iso);
+      document.getElementById('datePicker').value = state.date;
+      refreshAll();
+
+      const r = ['vip', 'regular', 'meeting', 'workspace'].includes(state.currentTab) ? state.currentTab : 'vip';
+      const free = findFirstFreeSlot(state.month, state.day, r);
+      editBooking(r, state.day, free.slot, free.seat, state.month, state.date, false, true);
+    }
+
+    let allowReceptionSettleExisting = false;
+
+    function editBooking(room, day, slot, seat = '', targetMonth = null, targetIso = null, isSettleMode = false, forceNewBooking = false) {
+      allowReceptionSettleExisting = Boolean(isSettleMode);
+      const activeIso = targetIso || buildIsoDate(targetMonth || state.month || getTodayParts().month, day);
+      applyDateToState(activeIso);
+      document.getElementById('datePicker').value = state.date;
+      document.getElementById('mRoom').value = room;
+      document.getElementById('mDate').value = state.date;
+      onModalRoomChange(slot, seat, false);
+
+      const key = getKey(state.month, state.day, room, slot, seat);
+      const b = forceNewBooking ? undefined : state.bookings[key];
+
+      const adminUser = isAdmin();
+      const isNewBooking = !b;
+      const canEnterPaid = adminUser || isNewBooking || Boolean(isSettleMode);
+      document.getElementById('mName').readOnly = !adminUser && !isNewBooking;
+      document.getElementById('mPhone').readOnly = !adminUser && !isNewBooking;
+      document.getElementById('mEntryDate').disabled = !adminUser && !isNewBooking;
+      document.getElementById('mExtraHours').readOnly = !adminUser && !isNewBooking;
+      document.getElementById('mRateType').disabled = !adminUser && !isNewBooking;
+      document.getElementById('mTotal').readOnly = !adminUser && !isNewBooking;
+      document.getElementById('mPaid').readOnly = !canEnterPaid;
+      if (!adminUser && !isNewBooking) {
+        allowReceptionSettleExisting = true;
+      }
+
+      if (b) {
+        document.getElementById('modalTitle').innerText = `تعديل حجز (${state.rooms[room].name})`;
+        document.getElementById('mName').value = b.name || '';
+        document.getElementById('mPhone').value = b.phone || '';
+        document.getElementById('mEntryDate').value = getEntryIso(key, b);
+        document.getElementById('mRateType').value = b.rateType || 'base';
+        document.getElementById('mExtraHours').value = Number(b.extraHours) || 0;
+        document.getElementById('mTotal').value = b.total || 0;
+        document.getElementById('mPaid').value = b.paid || 0;
+        if (adminUser) document.getElementById('btnDeleteBooking').classList.remove('hidden'); else document.getElementById('btnDeleteBooking').classList.add('hidden');
+        updateExtraRateHint(room);
+        evaluateModalSlotsAndConflicts(key);
+        recalcModalDue();
+      } else {
+        document.getElementById('modalTitle').innerText = `حجز جديد (${state.rooms[room].name})`;
+        document.getElementById('mName').value = '';
+        document.getElementById('mPhone').value = '';
+        document.getElementById('mEntryDate').value = getTodayParts().iso;
+        document.getElementById('mRateType').value = 'base';
+        document.getElementById('mExtraHours').value = 0;
+        document.getElementById('mPaid').value = '';
+        recalcModalTotal(null);
+        document.getElementById('btnDeleteBooking').classList.add('hidden');
+      }
+
+      recalcModalDue();
+      updateAdvanceNoticePreview();
+      document.getElementById('bookingModal').classList.add('open');
+    }
+
+    function updateExtraRateHint(room) {
+      const extraPrice = Number(state.rooms[room]?.extra) || 0;
+      document.getElementById('extraRateHint').innerText = `سعر الساعة الإضافية: ${extraPrice} ج.م`;
+    }
+
+    function onModalRoomChange(selectedSlot = null, selectedSeat = null, shouldRecalc = true) {
+      const room = document.getElementById('mRoom').value;
+      const rm = state.rooms[room];
+      const mSlot = document.getElementById('mSlot');
+      mSlot.innerHTML = '';
+      rm.slots.forEach(s => {
+        mSlot.innerHTML += `<option value="${s}">${s}</option>`;
+      });
+      if (selectedSlot) mSlot.value = selectedSlot;
+
+      const seatGrp = document.getElementById('mSeatGroup');
+      if (rm.hasSeats) {
+        seatGrp.classList.remove('hidden');
+        if (selectedSeat) document.getElementById('mSeat').value = selectedSeat;
+      } else {
+        seatGrp.classList.add('hidden');
+      }
+
+      updateExtraRateHint(room);
+      if (shouldRecalc) recalcModalTotal();
+    }
+
+    function evaluateModalSlotsAndConflicts(ignorePrimaryKey = null) {
+      const room = document.getElementById('mRoom').value;
+      const day = getModalDateParts().day;
+      const slot = document.getElementById('mSlot').value;
+      const seat = state.rooms[room].hasSeats ? document.getElementById('mSeat').value : '';
+      const extraHours = Math.max(0, parseInt(document.getElementById('mExtraHours').value, 10) || 0);
+
+      const check = checkSlotConflicts(getModalMonth(), day, room, slot, seat, extraHours, ignorePrimaryKey);
+      const previewEl = document.getElementById('coveredSlotsPreview');
+      const alertEl = document.getElementById('conflictAlert');
+      const saveBtn = document.getElementById('btnSaveBooking');
+
+      if (extraHours > 0 || check.includedSlots.length > 1) {
+        previewEl.innerText = `الساعات المدرجة ضمن هذا الحجز ولن تُتاح لغيره: ${check.includedSlots.join(' ← ')}`;
+        previewEl.classList.remove('hidden');
+      } else {
+        previewEl.classList.add('hidden');
+      }
+
+      const msgs = [];
+      if (check.conflicts.length > 0) {
+        const listText = check.conflicts.map(c => `${c.slot} (محجوز لـ ${c.clientName} من ${c.startSlot})`).join('، ');
+        msgs.push(`تعارض في الساعات التالية: ${listText}`);
+      }
+      if (check.outOfRangeCount > 0) {
+        msgs.push(`عدد الساعات الإضافية يتجاوز نهاية جدول ساعات العمل المتاحة لهذا اليوم (${check.outOfRangeCount} ساعة خارج الجدول).`);
+      }
+
+      if (msgs.length > 0) {
+        alertEl.innerText = msgs.join(' | ');
+        alertEl.classList.remove('hidden');
+        saveBtn.disabled = true;
+        saveBtn.style.opacity = '0.5';
+        return false;
+      } else {
+        alertEl.classList.add('hidden');
+        saveBtn.disabled = false;
+        saveBtn.style.opacity = '1';
+        return true;
+      }
+    }
+
+    function recalcModalTotal(ignorePrimaryKey = undefined) {
+      const room = document.getElementById('mRoom').value;
+      const day = getModalDateParts().day;
+      const slot = document.getElementById('mSlot').value;
+      const seat = state.rooms[room].hasSeats ? document.getElementById('mSeat').value : '';
+      const effectiveIgnoreKey = ignorePrimaryKey !== undefined ? ignorePrimaryKey : getKey(getModalMonth(), day, room, slot, seat);
+
+      const rm = state.rooms[room];
+      const type = document.getElementById('mRateType').value;
+      const extraInput = document.getElementById('mExtraHours');
+      let extraHours = Math.max(0, parseInt(extraInput.value, 10) || 0);
+      extraInput.value = extraHours;
+
+      const extraPrice = Number(rm.extra) || 0;
+      const basePrice = Number(rm.base) || 0;
+
+      if (type === 'base') {
+        const extraCost = extraHours * extraPrice;
+        const total = basePrice + extraCost;
+        document.getElementById('mTotal').value = total;
+      } else if (type === 'extra') {
+        const effectiveHours = extraHours > 0 ? extraHours : 1;
+        const total = effectiveHours * extraPrice;
+        document.getElementById('mTotal').value = total;
+      }
+
+      evaluateModalSlotsAndConflicts(effectiveIgnoreKey);
+      recalcModalDue();
+    }
+
+    function recalcModalDue() {
+      const room = document.getElementById('mRoom').value;
+      const extraPrice = Number(state.rooms[room]?.extra) || 0;
+      const extraHours = Math.max(0, parseInt(document.getElementById('mExtraHours').value, 10) || 0);
+      const extraCost = extraHours * extraPrice;
+
+      const tot = Number(document.getElementById('mTotal').value) || 0;
+      const paid = Number(document.getElementById('mPaid').value) || 0;
+      const due = tot - paid;
+
+      const mDueEl = document.getElementById('mDue');
+      if (mDueEl) {
+        mDueEl.value = due;
+        mDueEl.style.color = due > 0 ? 'var(--danger)' : 'var(--success)';
+      }
+
+      document.getElementById('dispExtraCost').innerText = `${extraCost} ج.م (${extraHours} س)`;
+      document.getElementById('dispTotal').innerText = `${tot} ج.م`;
+      document.getElementById('dispPaid').innerText = `${paid} ج.م`;
+      document.getElementById('dispDue').innerText = `${due} ج.م`;
+      updateAdvanceNoticePreview();
+    }
+
+    function saveBooking() {
+      const room = document.getElementById('mRoom').value;
+      const modalParts = getModalDateParts();
+      const day = modalParts.day;
+      const bookingDate = modalParts.iso;
+      const entryDate = normalizeIso(document.getElementById('mEntryDate')?.value, getTodayParts().iso);
+      const slot = document.getElementById('mSlot').value;
+      const seat = state.rooms[room].hasSeats ? document.getElementById('mSeat').value : '';
+      const name = document.getElementById('mName').value.trim();
+      const extraHours = Math.max(0, parseInt(document.getElementById('mExtraHours').value, 10) || 0);
+
+      if (!name) {
+        alert('يرجى إدخال اسم العميل أولاً');
+        return;
+      }
+
+      const bookingMonth = modalParts.month;
+      const key = getKey(bookingMonth, day, room, slot, seat);
+      const valid = evaluateModalSlotsAndConflicts(key);
+      if (!valid) {
+        alert('لا يمكن حفظ الحجز لوجود تعارض في الساعات التالية أو تجاوز لنهاية الجدول.');
+        return;
+      }
+
+      const existingBooking = state.bookings[key];
+      if (!isAdmin() && existingBooking && !allowReceptionSettleExisting) {
+        alert('تعديل أو حذف الحجوزات القائمة متاح للمدير فقط.');
+        return;
+      }
+      if (!isAdmin() && existingBooking && allowReceptionSettleExisting) {
+        const newPaid = Number(document.getElementById('mPaid').value) || 0;
+        const bookingTotal = Number(existingBooking.total) || 0;
+        if (newPaid < (Number(existingBooking.paid) || 0)) {
+          alert('لا يمكن لموظف الاستقبال تقليل المبلغ المدفوع السابق.');
+          return;
+        }
+        if (newPaid > bookingTotal) {
+          alert('المبلغ المدفوع أكبر من إجمالي الحجز.');
+          return;
+        }
+        state.bookings[key] = {
+          ...existingBooking,
+          paid: newPaid,
+          entryDate: existingBooking.entryDate || getTodayParts().iso
+        };
+      } else {
+        state.bookings[key] = {
+          name,
+          phone: document.getElementById('mPhone').value.trim(),
+          bookingDate,
+          entryDate,
+          rateType: document.getElementById('mRateType').value,
+          extraHours,
+          total: Number(document.getElementById('mTotal').value) || 0,
+          paid: Number(document.getElementById('mPaid').value) || 0
+        };
+      }
+      allowReceptionSettleExisting = false;
+
+      applyDateToState(bookingDate);
+      document.getElementById('datePicker').value = state.date;
+
+      saveState();
+      closeModal();
+      refreshAll();
+    }
+
+    function deleteCurrentBooking() {
+      if (!isAdmin()) { alert('صلاحية الحذف متاحة للمدير فقط.'); return; }
+      const room = document.getElementById('mRoom').value;
+      const day = getModalDateParts().day;
+      const slot = document.getElementById('mSlot').value;
+      const seat = state.rooms[room].hasSeats ? document.getElementById('mSeat').value : '';
+      const key = getKey(getModalMonth(), day, room, slot, seat);
+
+      if (confirm('هل أنت متأكد من حذف هذا الحجز؟')) {
+        delete state.bookings[key];
+        saveState();
+        closeModal();
+        refreshAll();
+      }
+    }
+
+    let draftExpenses = [];
+
+    function getDayExpenses(isoDate) {
+      const key = isoDate || state.date;
+      const list = state.expenses[key];
+      return Array.isArray(list) ? list : [];
+    }
+
+    function openExpensesModal() {
+      if (!currentUser) return;
+      draftExpenses = getDayExpenses(state.date).map(item => ({ ...item }));
+      document.getElementById('expAmount').value = '';
+      document.getElementById('expDesc').value = '';
+      renderExpensesModal();
+      document.getElementById('expensesModal').classList.add('open');
+      setTimeout(() => document.getElementById('expAmount')?.focus(), 50);
+    }
+
+    function closeExpensesModal() {
+      document.getElementById('expensesModal').classList.remove('open');
+    }
+
+    function addExpenseItem() {
+      const amtVal = parseFloat(document.getElementById('expAmount').value);
+      const descVal = document.getElementById('expDesc').value.trim();
+
+      if (isNaN(amtVal) || amtVal <= 0) {
+        alert('يرجى إدخال مبلغ صحيح أكبر من صفر');
+        return;
+      }
+      if (!descVal) {
+        alert('يرجى إدخال بيان الصرف');
+        return;
+      }
+
+      draftExpenses.push({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        amount: amtVal,
+        desc: descVal
+      });
+
+      document.getElementById('expAmount').value = '';
+      document.getElementById('expDesc').value = '';
+      renderExpensesModal();
+      document.getElementById('expAmount')?.focus();
+    }
+
+    function deleteExpenseItem(expenseId) {
+      draftExpenses = draftExpenses.filter(item => item.id !== expenseId);
+      renderExpensesModal();
+    }
+
+    function saveExpensesModal() {
+      const amtRaw = document.getElementById('expAmount').value.trim();
+      const descRaw = document.getElementById('expDesc').value.trim();
+      if (amtRaw !== '' || descRaw !== '') {
+        const amtVal = parseFloat(amtRaw);
+        if (isNaN(amtVal) || amtVal <= 0 || !descRaw) {
+          alert('يرجى إكمال المبلغ وبيان الصرف أو تفريغ الحقلين قبل الحفظ.');
+          return;
+        }
+        draftExpenses.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          amount: amtVal,
+          desc: descRaw
+        });
+      }
+
+      const key = state.date;
+      state.expenses[key] = draftExpenses.map(item => ({ ...item }));
+      saveState();
+      closeExpensesModal();
+      refreshAll();
+    }
+
+    function renderExpensesModal() {
+      const tbody = document.getElementById('expensesListBody');
+      tbody.innerHTML = '';
+
+      let totalExp = 0;
+
+      if (draftExpenses.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted); padding:16px;">لا توجد مصروفات مضافة لهذا اليوم حتى الآن.</td></tr>`;
+      } else {
+        draftExpenses.forEach((item, idx) => {
+          const amt = Number(item.amount) || 0;
+          totalExp += amt;
+          tbody.innerHTML += `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${item.desc}</strong></td>
+              <td style="color:var(--danger); font-weight:700;">${amt.toLocaleString()} ج.م</td>
+              <td>
+                <button class="btn btn-danger" style="padding:4px 10px; font-size:11px;" type="button" onclick="deleteExpenseItem('${item.id}')">حذف</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      document.getElementById('expModalTotal').innerText = `${totalExp.toLocaleString()} ج.م`;
+    }
+
+    function openClientRemainingBooking(room, day, slot, seat, month, bookingIso) {
+      closeRemainingStatementModal();
+      const iso = bookingIso || buildIsoDate(month, day);
+      editBooking(room, day, slot, seat, month, iso, true);
+      setTimeout(() => {
+        const paidEl = document.getElementById('mPaid');
+        if (paidEl) {
+          paidEl.focus();
+          paidEl.select?.();
+        }
+      }, 60);
+    }
+
+    function openRemainingStatementModal(keepOpenOnly = false) {
+      if (!currentUser) return;
+      const tbody = document.getElementById('remainingStatementBody');
+      tbody.innerHTML = '';
+
+      const dueItems = [];
+      Object.entries(state.bookings).forEach(([key, b]) => {
+        const [m, d, r, slot, seat] = key.split('|');
+        const bookingIso = getBookingIso(key, b);
+        const entryIso = getEntryIso(key, b);
+        const tot = Number(b.total) || 0;
+        const paid = Number(b.paid) || 0;
+        const due = tot - paid;
+        if (due > 0) {
+          dueItems.push({
+            month: bookingIso.slice(0, 7) || m,
+            day: String(Number(bookingIso.split('-')[2] || d)),
+            bookingIso,
+            entryIso,
+            room: r,
+            roomName: state.rooms[r]?.name || r,
+            slot,
+            seat: seat || '',
+            name: b.name || '-',
+            phone: b.phone || '-',
+            total: tot,
+            paid,
+            due
+          });
+        }
+      });
+
+      let sumDue = 0;
+      if (dueItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--muted); padding:18px;">لا توجد مبالغ متبقية حالياً.</td></tr>`;
+      } else {
+        dueItems.forEach((item, idx) => {
+          sumDue += item.due;
+          const slotDisp = item.seat ? `${item.slot} (${item.seat})` : item.slot;
+          const safeRoom = String(item.room).replace(/'/g, "\\'");
+          const safeDay = String(item.day).replace(/'/g, "\\'");
+          const safeSlot = String(item.slot).replace(/'/g, "\\'");
+          const safeSeat = String(item.seat).replace(/'/g, "\\'");
+          const safeMonth = String(item.month).replace(/'/g, "\\'");
+          const safeIso = String(item.bookingIso).replace(/'/g, "\\'");
+          tbody.innerHTML += `
+            <tr style="cursor:pointer;" title="اضغط لفتح حجز العميل وسداد المتبقي" onclick="openClientRemainingBooking('${safeRoom}', '${safeDay}', '${safeSlot}', '${safeSeat}', '${safeMonth}', '${safeIso}')">
+              <td>${idx + 1}</td>
+              <td><strong>${item.bookingIso}</strong></td>
+              <td>${item.entryIso}</td>
+              <td><strong>${item.roomName}</strong></td>
+              <td>${slotDisp}</td>
+              <td><strong style="color:var(--navy); text-decoration:underline;">${item.name}</strong></td>
+              <td>${item.phone}</td>
+              <td>${item.total.toLocaleString()} ج.م</td>
+              <td style="color:var(--success)">${item.paid.toLocaleString()} ج.م</td>
+              <td style="color:var(--danger); font-weight:800;">${item.due.toLocaleString()} ج.م</td>
+            </tr>
+          `;
+        });
+      }
+
+      document.getElementById('remCount').innerText = dueItems.length;
+      document.getElementById('remTotalDue').innerText = `${sumDue.toLocaleString()} ج.م`;
+      if (!keepOpenOnly) {
+        document.getElementById('remainingStatementModal').classList.add('open');
+      }
+    }
+
+    function closeRemainingStatementModal() {
+      document.getElementById('remainingStatementModal').classList.remove('open');
+    }
+
+    function closeModal() {
+      document.getElementById('bookingModal').classList.remove('open');
+    }
+
+    // CRM
+    function renderCRM() {
+      const q = document.getElementById('crmSearch').value.trim().toLowerCase();
+      const map = {};
+
+      Object.values(state.bookings).forEach(b => {
+        const id = (b.phone || b.name).trim();
+        if (!map[id]) {
+          map[id] = { name: b.name, phone: b.phone || '-', visits: 0, total: 0, paid: 0 };
+        }
+        map[id].visits += 1;
+        map[id].total += Number(b.total) || 0;
+        map[id].paid += Number(b.paid) || 0;
+      });
+
+      const tbody = document.getElementById('crmTableBody');
+      tbody.innerHTML = '';
+      let idx = 1;
+      Object.values(map).forEach(c => {
+        if (q && !c.name.toLowerCase().includes(q) && !c.phone.includes(q)) return;
+        const due = c.total - c.paid;
+        tbody.innerHTML += `
+          <tr>
+            <td>${idx++}</td>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.phone}</td>
+            <td>${c.visits}</td>
+            <td>${c.total.toLocaleString()} ج.م</td>
+            <td style="color:var(--success)">${c.paid.toLocaleString()} ج.م</td>
+            <td style="color:${due > 0 ? 'var(--danger)' : 'inherit'}; font-weight:700;">${due.toLocaleString()} ج.م</td>
+          </tr>
+        `;
+      });
+    }
+
+    // Settings
+    function renderSettingsForm() {
+      const container = document.getElementById('pricingSettingsForm');
+      container.innerHTML = '';
+      Object.keys(state.rooms).forEach(k => {
+        const rm = state.rooms[k];
+        container.innerHTML += `
+          <div class="form-group">
+            <label>${rm.name} - قيمة الساعة الأساسية (ج.م)</label>
+            <input type="number" id="set_base_${k}" value="${rm.base}" />
+          </div>
+          <div class="form-group">
+            <label>${rm.name} - الساعة الإضافية / الباقة (ج.م)</label>
+            <input type="number" id="set_extra_${k}" value="${rm.extra}" />
+          </div>
+        `;
+      });
+    }
+
+    function savePricingSettings() {
+      if (!isAdmin()) { alert('تعديل الأسعار متاح للمدير فقط.'); return; }
+      Object.keys(state.rooms).forEach(k => {
+        state.rooms[k].base = Number(document.getElementById(`set_base_${k}`).value) || 0;
+        state.rooms[k].extra = Number(document.getElementById(`set_extra_${k}`).value) || 0;
+      });
+      saveState();
+      refreshAll();
+      alert('تم تحديث أسعار المساحات بنجاح!');
+    }
+
+    // Export CSV (Excel)
+    function exportToCSV() {
+      if (!isAdmin()) { alert('تصدير البيانات متاح للمدير فقط.'); return; }
+      const bundle = buildSheetsBundle();
+      let csv = '\uFEFFbooking_key,booking_date,entry_date,room,slot,seat,client_name,phone,rate_type,extra_hours,total,paid,due,is_advance\n';
+      bundle.Bookings.forEach(row => {
+        csv += `"${row.booking_key}","${row.booking_date}","${row.entry_date}","${state.rooms[row.room]?.name || row.room}","${row.slot}","${row.seat}","${row.client_name}","${row.phone}","${row.rate_type}",${row.extra_hours},${row.total},${row.paid},${row.due},"${row.is_advance}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Bookings_${state.month}.csv`;
+      a.click();
+    }
+
+    function backupJSON() {
+      if (!isAdmin()) { alert('النسخ الاحتياطي متاح للمدير فقط.'); return; }
+      const sheets = buildSheetsBundle();
+      const backupObj = {
+        ...state,
+        sheets
+      };
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `BusinessHouse_Backup_${state.month}.json`;
+      a.click();
+    }
+
+    function restoreJSON(e) {
+      if (!isAdmin()) { alert('استعادة البيانات متاحة للمدير فقط.'); return; }
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.sheets) {
+            applySheetsBundleToState(parsed.sheets);
+            saveState();
+            renderSettingsForm();
+            refreshAll();
+            alert('تم استعادة بيانات Bookings وExpenses وMeta بنجاح!');
+          } else if (parsed.bookings && parsed.rooms) {
+            state = { ...state, ...parsed };
+            saveState();
+            init();
+            alert('تم استعادة البيانات بنجاح!');
+          } else {
+            alert('ملف غير صالح');
+          }
+        } catch { alert('ملف غير صالح'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAllData() {
+      if (!isAdmin()) { alert('تصفير البيانات متاح للمدير فقط.'); return; }
+      if (confirm('تحذير: سيتم مسح جميع الحجوزات والمصروفات المسجلة! هل أنت متأكد؟')) {
+        state.bookings = {};
+        state.expenses = {};
+        saveState();
+        refreshAll();
+      }
+    }
+
+    // Print Receipt
+    function printReceipt(key) {
+      if (!isAdmin()) { alert('طباعة الإيصالات متاحة للمدير فقط.'); return; }
+      const [m, d, r, slot, seat] = key.split('|');
+      const b = state.bookings[key];
+      if (!b) return;
+      const bookingIso = getBookingIso(key, b);
+      const entryIso = getEntryIso(key, b);
+      const due = (Number(b.total) || 0) - (Number(b.paid) || 0);
+      const extraHrs = Number(b.extraHours) || 0;
+      const check = checkSlotConflicts(m, d, r, slot, seat, extraHrs, key);
+
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `
+        <div style="max-width:450px; margin:auto; border:2px solid #0c2b4b; padding:25px; border-radius:12px; text-align:center; direction:rtl;">
+          <img src="${LOGO_SRC}" style="width:90px; height:90px; border-radius:50%; border:2px solid #c4a059;" />
+          <h2 style="margin:8px 0 2px; color:#0c2b4b;">Business House - بيت البيزنس</h2>
+          <p style="margin:0 0 15px; font-size:12px; color:#555;">إيصال استلام وحجز مساحة عمل</p>
+          <hr style="border:1px solid #c4a059;" />
+          <table style="width:100%; text-align:right; margin:15px 0; font-size:14px;">
+            <tr><td><strong>يوم الحجز:</strong></td><td>${bookingIso}</td></tr>
+            <tr><td><strong>تاريخ التسجيل:</strong></td><td>${entryIso}</td></tr>
+            <tr><td><strong>المساحة:</strong></td><td>${state.rooms[r].name} ${seat ? `(${seat})` : ''}</td></tr>
+            <tr><td><strong>الساعات المحجوزة:</strong></td><td>${check.includedSlots.join(' ← ')}</td></tr>
+            <tr><td><strong>ساعات إضافية:</strong></td><td>${extraHrs > 0 ? extraHrs + ' ساعة' : 'لا يوجد'}</td></tr>
+            <tr><td><strong>اسم العميل:</strong></td><td>${b.name}</td></tr>
+            <tr><td><strong>رقم التليفون:</strong></td><td>${b.phone || '-'}</td></tr>
+            <tr><td><strong>الإجمالي:</strong></td><td>${b.total} ج.م</td></tr>
+            <tr><td><strong>المدفوع:</strong></td><td>${b.paid} ج.م</td></tr>
+            <tr><td><strong>المتبقي:</strong></td><td><strong>${due} ج.م</strong></td></tr>
+          </table>
+          <hr />
+          <p style="font-size:12px; margin-top:10px;">بإدارة / د. هشام العطار — شكراً لتعاملكم معنا</p>
+        </div>
+      `;
+      printArea.classList.remove('hidden');
+      window.print();
+      printArea.classList.add('hidden');
+    }
+
+    function printDailyReport() {
+      if (!isAdmin()) { alert('التقارير متاحة للمدير فقط.'); return; }
+      const printArea = document.getElementById('printArea');
+      const tableHtml = document.getElementById('summaryTableBody').parentElement.outerHTML;
+      const periodLabel = state.fromDate === state.toDate ? state.fromDate : `من ${state.fromDate} إلى ${state.toDate}`;
+      printArea.innerHTML = `
+        <div style="direction:rtl; text-align:center;">
+          <img src="${LOGO_SRC}" style="width:80px; height:80px;" />
+          <h2>تقرير إجمالي النشاط والتقارير - بيت البيزنس</h2>
+          <p>التاريخ المحدد: ${state.date} | الفترة الزمنية: ${periodLabel}</p>
+          ${tableHtml}
+        </div>
+      `;
+      printArea.classList.remove('hidden');
+      window.print();
+      printArea.classList.add('hidden');
+    }
+
+    init();
+  </script>
+</body>
+</html>
